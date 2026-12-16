@@ -1,0 +1,1876 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0D0E10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SWIMTRACK" />
+  <title>SWIMTRACK — Swimming Performance Tracker</title>
+
+  <link id="faviconLink" rel="icon" type="image/png" href="" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" href="" />
+  <link id="manifestLink" rel="manifest" href="" />
+
+  <!-- Tailwind CSS & Chart.js -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Oswald for brand mark + Inter for clean athletic UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Oswald:wght@700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-main: #0D0E10;
+      --bg-surface: #15171A;
+      --bg-elevated: #1B1E22;
+      --border-subtle: #24282E;
+      --arena-aqua: #67D4E3;
+      --arena-aqua-hover: #7FE0ED;
+      --text-white: #FFFFFF;
+      --text-muted: #98A0AA;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background-color: #0D0E10 !important;
+      color: #FFFFFF !important;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-logo {
+      font-family: 'Oswald', 'Arial Narrow', Impact, sans-serif;
+    }
+
+    .card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+    }
+
+    .btn-aqua {
+      background-color: var(--arena-aqua);
+      color: #0D0E10;
+      font-weight: 700;
+      border-radius: 12px;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-aqua:hover {
+      background-color: var(--arena-aqua-hover);
+    }
+
+    .btn-aqua:active {
+      transform: scale(0.98);
+    }
+
+    .tab-active {
+      background-color: #FFFFFF;
+      color: #0D0E10;
+      font-weight: 700;
+    }
+
+    .chip-selected {
+      background-color: var(--arena-aqua);
+      color: #0D0E10;
+      border-color: var(--arena-aqua);
+      font-weight: 700;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0D0E10;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2C303A;
+      border-radius: 99px;
+    }
+  </style>
+</head>
+<body class="antialiased pb-16">
+
+  <!-- ==================== TAP-TO-ENTER SPLASH SCREEN ==================== -->
+  <div id="splashScreen" role="button" tabindex="0" aria-label="Enter SWIMTRACK"
+    class="min-h-screen flex flex-col justify-between px-4 py-7 cursor-pointer select-none">
+    <!-- Top bar -->
+    <div class="max-w-md w-full mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <img class="brand-icon-img w-10 h-10 rounded-xl border border-[#24282E] object-cover bg-[#0D0E10]" alt="SWIMTRACK" />
+        <span class="font-logo text-2xl font-bold tracking-wider uppercase leading-none">
+          <span class="text-white">SWIM</span><span class="text-[#67D4E3]">TRACK</span>
+        </span>
+      </div>
+
+      <!-- Language switch RU / EN -->
+      <div id="splashLangSwitch" class="flex items-center bg-[#15171A] p-1 rounded-xl border border-[#24282E]">
+        <button type="button" data-lang="ru" class="lang-btn tab-active text-xs px-2.5 py-1.5 rounded-lg transition cursor-pointer">RU</button>
+        <button type="button" data-lang="en" class="lang-btn text-xs text-[#98A0AA] hover:text-white px-2.5 py-1.5 rounded-lg transition cursor-pointer">EN</button>
+      </div>
+    </div>
+
+    <!-- Center Brand Title & Tap Prompt -->
+    <div class="max-w-md w-full mx-auto my-auto py-10 flex flex-col items-center text-center">
+      <h1 class="font-logo text-5xl sm:text-6xl font-bold tracking-wider uppercase leading-none mb-4">
+        <span class="text-white">SWIM</span><span class="text-[#67D4E3]">TRACK</span>
+      </h1>
+
+      <p data-i18n="splashSub" class="text-xs sm:text-sm text-[#98A0AA] max-w-xs mb-8">
+        Учёт объёма тренировок, стилей, темпа и спринтов
+      </p>
+
+      <button type="button" id="enterAppBtn" class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-[#15171A] border border-[#67D4E3]/40 text-xs sm:text-sm font-bold text-[#67D4E3] hover:bg-[#1B1E22] transition cursor-pointer">
+        <span class="w-2 h-2 rounded-full bg-[#67D4E3]"></span>
+        <span data-i18n="splashTapHint">Нажми в любом месте экрана, чтобы войти</span>
+      </button>
+    </div>
+
+    <!-- Splash Footer -->
+    <footer class="text-center space-y-1">
+      <p class="footer-wish text-sm sm:text-base font-bold text-[#67D4E3] tracking-tight">Хороших тренировок!)</p>
+      <p class="footer-author text-xs font-medium text-[#98A0AA]">— сделано Голубевым Савелием</p>
+    </footer>
+  </div>
+
+  <!-- ==================== MAIN APPLICATION ==================== -->
+  <div id="appShell" class="hidden">
+    <!-- HEADER -->
+    <header class="sticky top-0 z-30 bg-[#0D0E10]/95 backdrop-blur-md border-b border-[#24282E]">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <!-- ST Monogram Icon + Two-tone SWIMTRACK title -->
+        <button type="button" id="backToSplashBtn" title="Splash screen" class="flex items-center gap-2.5 text-left cursor-pointer">
+          <img class="brand-icon-img w-10 h-10 sm:w-11 sm:h-11 rounded-xl border border-[#24282E] object-cover bg-[#0D0E10]" alt="SWIMTRACK" />
+          <span class="font-logo text-2xl sm:text-[26px] font-bold tracking-wider uppercase leading-none">
+            <span class="text-white">SWIM</span><span class="text-[#67D4E3]">TRACK</span>
+          </span>
+        </button>
+
+        <!-- Right Controls: Tabs + RU/EN -->
+        <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
+          <nav class="flex items-center bg-[#15171A] p-1 rounded-xl border border-[#24282E]">
+            <button type="button" data-tab="trainings" data-i18n="tabTrainings" class="nav-tab tab-active text-xs sm:text-sm px-3 sm:px-3.5 py-1.5 rounded-lg transition cursor-pointer">
+              Тренировки
+            </button>
+            <button type="button" data-tab="sprints" data-i18n="tabSprints" class="nav-tab text-xs sm:text-sm text-[#98A0AA] hover:text-white px-3 sm:px-3.5 py-1.5 rounded-lg transition cursor-pointer">
+              Спринты
+            </button>
+          </nav>
+
+          <!-- Language switch RU / EN -->
+          <div class="flex items-center bg-[#15171A] p-1 rounded-xl border border-[#24282E]">
+            <button type="button" data-lang="ru" class="lang-btn tab-active text-xs px-2.5 py-1.5 rounded-lg transition cursor-pointer">RU</button>
+            <button type="button" data-lang="en" class="lang-btn text-xs text-[#98A0AA] hover:text-white px-2.5 py-1.5 rounded-lg transition cursor-pointer">EN</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTENT -->
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+
+      <!-- PWA Install Banner -->
+      <div id="installBanner" class="hidden card px-4 py-3 flex items-center justify-between gap-3 border-[#67D4E3]/40">
+        <div class="flex items-center gap-3">
+          <img class="brand-icon-img w-11 h-11 rounded-xl border border-[#24282E] object-cover bg-[#0D0E10] shrink-0" alt="SWIMTRACK" />
+          <div>
+            <p data-i18n="installAppTitle" class="text-xs sm:text-sm font-bold text-white">Установить SWIMTRACK на экран</p>
+            <p data-i18n="installAppSub" class="text-[11px] text-[#98A0AA]">Быстрый запуск с иконкой ST на телефоне или ПК</p>
+          </div>
+        </div>
+        <button type="button" id="installAppBtn" data-i18n="installAppBtn" class="btn-aqua text-xs px-3.5 py-2 shrink-0 cursor-pointer">
+          Установить
+        </button>
+      </div>
+
+      <!-- ==================== TAB 1: WORKOUTS ==================== -->
+      <div id="tab-trainings" class="space-y-6">
+
+        <!-- Monthly Volume Summary + Avg Tempo/Strokes -->
+        <section class="card p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#98A0AA]">
+                <span><span data-i18n="volumeFor">Объём за</span> <span id="currentMonthName" class="text-white">месяц</span></span>
+                <span>•</span>
+                <button type="button" id="editGoalBtn" class="text-[#67D4E3] hover:underline cursor-pointer">
+                  <span data-i18n="goalLabel">Цель:</span> <span id="goalDisplay">50 000</span> <span data-i18n="mShort">м</span>
+                </button>
+              </div>
+
+              <div class="flex items-baseline gap-2 mt-1.5">
+                <span id="monthMetersTotal" class="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">0</span>
+                <span data-i18n="metersWord" class="text-lg font-bold text-[#67D4E3]">метров</span>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 mt-2">
+                <p id="monthSummarySub" class="text-xs sm:text-sm text-[#98A0AA]">
+                  0 тренировок в этом месяце
+                </p>
+                <span id="monthTrendBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#67D4E3]/15 text-[#67D4E3]">
+                  Стабильный объём
+                </span>
+                <span id="avgTempoBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#1B1E22] border border-[#24282E] text-white">
+                  — SPM
+                </span>
+              </div>
+            </div>
+
+            <button type="button" id="openWorkoutModalBtn" class="btn-aqua px-5 py-3.5 text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M12 5v14M5 12h14" stroke-linecap="round"/>
+              </svg>
+              <span data-i18n="addWorkoutBtn">Добавить тренировку</span>
+            </button>
+          </div>
+
+          <!-- Monthly Target Progress Bar -->
+          <div class="mt-5">
+            <div class="flex justify-between text-xs text-[#98A0AA] mb-1.5">
+              <span data-i18n="monthlyPlan">Выполнение месячного плана</span>
+              <span id="goalPercentLabel" class="font-bold text-white">0%</span>
+            </div>
+            <div class="w-full h-2.5 bg-[#0D0E10] rounded-full overflow-hidden border border-[#24282E]">
+              <div id="goalBarFill" class="h-full bg-[#67D4E3] rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Meters by Stroke This Month -->
+        <section class="card p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h2 data-i18n="metersByStyleTitle" class="text-base sm:text-lg font-bold text-white">Метры по стилям за месяц</h2>
+            <span data-i18n="volumeDistribution" class="text-xs text-[#98A0AA]">Распределение объёма</span>
+          </div>
+
+          <div id="styleStackedBar" class="w-full h-3 bg-[#0D0E10] rounded-full overflow-hidden flex gap-0.5 mb-4"></div>
+          <div id="styleBreakdownGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5"></div>
+        </section>
+
+        <!-- Volume & Tempo Trend Chart (Chart.js) -->
+        <section class="card p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 data-i18n="volumeTrendTitle" class="text-base sm:text-lg font-bold text-white">Тенденция объёма и темпа</h2>
+              <p data-i18n="volumeTrendSub" class="text-xs text-[#98A0AA]">Дистанция (м) и средний темп (SPM) за последние 8 тренировок</p>
+            </div>
+            <div class="text-right">
+              <span data-i18n="avgWorkoutLabel" class="text-xs text-[#98A0AA] block">Средняя трен.</span>
+              <span id="avgWorkoutMeters" class="text-sm sm:text-base font-bold text-[#67D4E3]">0 м</span>
+            </div>
+          </div>
+
+          <div class="relative w-full h-56">
+            <canvas id="volumeChartCanvas"></canvas>
+          </div>
+        </section>
+
+        <!-- Workout Session History -->
+        <section class="space-y-3">
+          <div class="flex items-center justify-between px-1">
+            <h2 data-i18n="workoutHistoryTitle" class="text-base sm:text-lg font-bold text-white">История тренировок</h2>
+            <button type="button" id="restoreDemoBtn" data-i18n="resetDemoBtn" class="text-xs text-[#98A0AA] hover:text-[#67D4E3] transition cursor-pointer">
+              Заполнить демо-данными
+            </button>
+          </div>
+
+          <div id="workoutsContainer" class="space-y-3"></div>
+        </section>
+
+      </div>
+
+      <!-- ==================== TAB 2: SPRINTS (25m - 200m) ==================== -->
+      <div id="tab-sprints" class="hidden space-y-6">
+
+        <!-- Sprints Header -->
+        <section class="card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 data-i18n="sprintsHeaderTitle" class="text-xl sm:text-2xl font-extrabold text-white">Спринтерские дистанции</h1>
+            <p data-i18n="sprintsHeaderSub" class="text-xs sm:text-sm text-[#98A0AA] mt-0.5">Контрольные отрезки 25, 50, 100 и 200 м — личные рекорды, темп и прогресс</p>
+          </div>
+          <button type="button" id="openSprintModalBtn" class="btn-aqua px-5 py-3 text-sm flex items-center justify-center gap-2 cursor-pointer shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M12 5v14M5 12h14" stroke-linecap="round"/>
+            </svg>
+            <span data-i18n="logSprintBtn">Записать результат</span>
+          </button>
+        </section>
+
+        <!-- Personal Best Cards for 25, 50, 100, 200m -->
+        <section class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="sprintPbCards"></section>
+
+        <!-- Sprint Comparison Table & Results Log -->
+        <section class="card p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 data-i18n="resultsLogTitle" class="text-base sm:text-lg font-bold text-white">Журнал результатов</h2>
+            <div class="flex flex-wrap gap-1.5" id="sprintDistFilter">
+              <button type="button" data-dist="all" data-i18n="filterAll" class="sprint-filter-btn chip-selected text-xs px-3 py-1.5 rounded-lg border border-[#24282E] transition cursor-pointer">Все</button>
+              <button type="button" data-dist="25" class="sprint-filter-btn text-xs px-3 py-1.5 rounded-lg border border-[#24282E] bg-[#1B1E22] text-[#98A0AA] hover:text-white transition cursor-pointer">25 <span data-i18n="mShort">м</span></button>
+              <button type="button" data-dist="50" class="sprint-filter-btn text-xs px-3 py-1.5 rounded-lg border border-[#24282E] bg-[#1B1E22] text-[#98A0AA] hover:text-white transition cursor-pointer">50 <span data-i18n="mShort">м</span></button>
+              <button type="button" data-dist="100" class="sprint-filter-btn text-xs px-3 py-1.5 rounded-lg border border-[#24282E] bg-[#1B1E22] text-[#98A0AA] hover:text-white transition cursor-pointer">100 <span data-i18n="mShort">м</span></button>
+              <button type="button" data-dist="200" class="sprint-filter-btn text-xs px-3 py-1.5 rounded-lg border border-[#24282E] bg-[#1B1E22] text-[#98A0AA] hover:text-white transition cursor-pointer">200 <span data-i18n="mShort">м</span></button>
+            </div>
+          </div>
+
+          <!-- Sprint Table on md+ screens -->
+          <div class="hidden md:block overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-[#24282E] text-[11px] font-semibold uppercase tracking-wider text-[#98A0AA]">
+                  <th data-i18n="colDist" class="py-2.5 pr-3">Дистанция</th>
+                  <th data-i18n="colStroke" class="py-2.5 px-3">Стиль</th>
+                  <th data-i18n="colStart" class="py-2.5 px-3">Старт</th>
+                  <th data-i18n="colTempo" class="py-2.5 px-3">Темп</th>
+                  <th data-i18n="colDate" class="py-2.5 px-3">Дата</th>
+                  <th data-i18n="colTime" class="py-2.5 px-3 text-right">Время</th>
+                  <th class="py-2.5 pl-2 text-right"></th>
+                </tr>
+              </thead>
+              <tbody id="sprintTableBody" class="divide-y divide-[#24282E]/60 text-sm"></tbody>
+            </table>
+          </div>
+
+          <!-- Mobile / Compact Sprint Cards -->
+          <div id="sprintResultsList" class="md:hidden space-y-2.5"></div>
+        </section>
+
+      </div>
+
+      <!-- FOOTER WITH MOTIVATIONAL MESSAGE & AUTHOR CREDIT -->
+      <footer class="pt-4 pb-2 text-center space-y-1.5">
+        <p class="footer-wish text-sm sm:text-base font-bold text-[#67D4E3] tracking-tight">
+          Хороших тренировок!)
+        </p>
+        <p class="footer-author text-xs font-medium text-[#98A0AA]">
+          — сделано Голубевым Савелием
+        </p>
+        <div class="pt-0.5">
+          <button type="button" id="feedbackEmailBtn" data-email="swimtrack@mail.ru"
+            class="inline-flex items-center gap-1.5 text-xs text-[#98A0AA] hover:text-[#67D4E3] transition cursor-pointer">
+            <span data-i18n="feedbackLabel">Отзывы и связь:</span>
+            <span class="underline underline-offset-2 text-white hover:text-[#67D4E3]">swimtrack@mail.ru</span>
+          </button>
+        </div>
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- ==================== MODAL: NEW WORKOUT ==================== -->
+  <div id="workoutModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="card w-full max-w-lg p-5 sm:p-6 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-[#24282E]">
+        <h3 data-i18n="modalNewWorkoutTitle" class="text-lg font-bold text-white">Новая тренировка</h3>
+        <button type="button" id="closeWorkoutModalBtn" class="w-8 h-8 rounded-lg bg-[#1B1E22] text-[#98A0AA] hover:text-white flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <form id="workoutForm" class="space-y-4">
+        <div class="flex items-center justify-between">
+          <span data-i18n="segmentsByStyle" class="text-xs font-semibold uppercase tracking-wider text-[#98A0AA]">Отрезки по стилям</span>
+          <button type="button" id="addSegmentBtn" data-i18n="addStyleBtn" class="text-xs font-bold text-[#67D4E3] hover:underline cursor-pointer">
+            + Добавить стиль
+          </button>
+        </div>
+
+        <div id="segmentsContainer" class="space-y-2.5"></div>
+
+        <div class="flex items-center justify-between bg-[#0D0E10] px-4 py-3 rounded-xl border border-[#24282E]">
+          <span data-i18n="totalForWorkout" class="text-xs font-medium text-[#98A0AA]">Итого за тренировку:</span>
+          <span id="modalTotalMeters" class="text-lg font-extrabold text-[#67D4E3]">0 м</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="workoutTempoInput" data-i18n="tempoLabel" class="block text-xs font-semibold text-[#98A0AA] mb-1.5">Темп (циклов/мин, SPM)</label>
+            <input id="workoutTempoInput" type="number" min="15" max="90" step="1" value="34"
+              class="w-full bg-[#0D0E10] border border-[#24282E] focus:border-[#67D4E3] focus:outline-none rounded-lg px-3 py-2 text-sm font-bold text-white" />
+          </div>
+
+          <div>
+            <label for="workoutDateInput" data-i18n="dateLabel" class="block text-xs font-semibold text-[#98A0AA] mb-1.5">Дата</label>
+            <input id="workoutDateInput" type="date" required
+              class="w-full bg-[#0D0E10] border border-[#24282E] focus:border-[#67D4E3] focus:outline-none rounded-lg px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
+
+        <div>
+          <label data-i18n="feelingLabel" class="block text-xs font-semibold text-[#98A0AA] mb-1.5">Самочувствие (1–5)</label>
+          <div id="feelingBtns" class="grid grid-cols-5 gap-1.5">
+            <button type="button" data-val="1" class="feel-opt py-2 rounded-lg border border-[#24282E] bg-[#1B1E22] text-xs font-bold text-[#98A0AA] cursor-pointer">1</button>
+            <button type="button" data-val="2" class="feel-opt py-2 rounded-lg border border-[#24282E] bg-[#1B1E22] text-xs font-bold text-[#98A0AA] cursor-pointer">2</button>
+            <button type="button" data-val="3" class="feel-opt py-2 rounded-lg border border-[#24282E] bg-[#1B1E22] text-xs font-bold text-[#98A0AA] cursor-pointer">3</button>
+            <button type="button" data-val="4" class="feel-opt chip-selected py-2 rounded-lg border border-[#24282E] text-xs font-bold cursor-pointer">4</button>
+            <button type="button" data-val="5" class="feel-opt py-2 rounded-lg border border-[#24282E] bg-[#1B1E22] text-xs font-bold text-[#98A0AA] cursor-pointer">5</button>
+          </div>
+          <input type="hidden" id="workoutFeelingInput" value="4" />
+        </div>
+
+        <div>
+          <label for="workoutNoteInput" data-i18n="noteLabel" class="block text-xs font-semibold text-[#98A0AA] mb-1.5">Заметка (по желанию)</label>
+          <input id="workoutNoteInput" type="text" placeholder="Например: работа в ластах Powerfin, выходы"
+            class="w-full bg-[#0D0E10] border border-[#24282E] focus:border-[#67D4E3] focus:outline-none rounded-lg px-3 py-2.5 text-sm text-white placeholder-[#5C6470]" />
+        </div>
+
+        <button type="submit" data-i18n="saveWorkoutBtn" class="btn-aqua w-full py-3.5 text-sm sm:text-base cursor-pointer">
+          Сохранить тренировку
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: LOG SPRINT ==================== -->
+  <div id="sprintModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="card w-full max-w-md p-5 sm:p-6">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-[#24282E]">
+        <h3 data-i18n="modalLogSprintTitle" class="text-lg font-bold text-white">Записать спринт</h3>
+        <button type="button" id="closeSprintModalBtn" class="w-8 h-8 rounded-lg bg-[#1B1E22] text-[#98A0AA] hover:text-white flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <form id="sprintForm" class="space-y-4">
+        <div>
+          <label data-i18n="distanceLabel" class="block text-xs font-semibold text-[#98A0AA] mb-1.5">Дистанция</label>
+          <div id="sprintDistSelect" class="grid grid-cols-4 gap-2">
+            <button type="button" data-d="25" class="sp-dist-btn py-2.5 rounded-lg border border-[#24282E] bg-[#1B1E22] text-sm font-bold text-white cursor-pointer">25 <span data-i18n="mShort">м</span></button>
+            <button type="button" data-d="50" class="sp-dist-btn chip-selected py-2.5 rounded-lg border border-[#24282E] text-sm font-bold cursor-pointer">50 <span data-i18n="mShort">м</span></button>
+            <button type="button" data-d="100" class="sp-dist-btn py-2.5 rounded-lg border border-[#24282E] bg-[#1B1E22] text-sm font-bold text-white cursor-pointer">100 <span data-i18n="mShort">м</span></button>
+            <button type="button" data-d="200" class="sp-dist-btn py-2.5 rounded-lg border border-[#24282E] bg-[#1B1E22] text-sm font-bold text-white cursor-pointer">200 <span data-i18n="mShort">м</span></button>
+          </div>
+          <input type="hidden" id="sprintDistInput" value="50" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="sprintStyleInput" data-i18n="strokeLabel" class="block text-xs font-semibold text-[#98A0AA] mb-1.5">Стиль плавания</label>
+            <select id="sprintStyleInput"
+              class="w-full bg-[#0D0E10] border border-[#24282E] focus:border-[#67D4E3] focus:outline-none rounded-lg px-3 py-2.5 text-sm text-white">
+            </select>
+          </div>
+          <div>
+            <label for="sprintTempoInput" data-i18n="tempoShortLabel" class="block text-xs font-semibold text-[#98A0AA] mb-1.5">Темп (SPM)</label>
+            <input id="sprintTempoInput" type="number" min="20" max="95" step="1" value="44"
+              class="w-full bg-[#0D0E10] border border-[#24282E] focus:border-[#67D4E3] focus:outline-none rounded-lg px-3 py-2.5 text-sm font-bold text-white" />
+          </div>
+        </div>
+
+        <div>
+          <label data-i18n="timeLabel" class="block text-xs font-semibold text-[#98A0AA] mb-1.5">Время (мин : сек . сотые)</label>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <input id="spMin" type="number" min="0" max="10" value="0" required
+                class="w-full bg-[#0D0E10] border border-[#24282E] focus:border-[#67D4E3] focus:outline-none rounded-lg px-2 py-2.5 text-center text-lg font-bold text-white" />
+              <span data-i18n="minUnit" class="block text-[11px] text-center text-[#98A0AA] mt-1">мин</span>
+            </div>
+            <div>
+              <input id="spSec" type="number" min="0" max="59" value="27" required
+                class="w-full bg-[#0D0E10] border border-[#24282E] focus:border-[#67D4E3] focus:outline-none rounded-lg px-2 py-2.5 text-center text-lg font-bold text-white" />
+              <span data-i18n="secUnit" class="block text-[11px] text-center text-[#98A0AA] mt-1">сек</span>
+            </div>
+            <div>
+              <input id="spMs" type="number" min="0" max="99" value="40" required
+                class="w-full bg-[#0D0E10] border border-[#24282E] focus:border-[#67D4E3] focus:outline-none rounded-lg px-2 py-2.5 text-center text-lg font-bold text-[#67D4E3]" />
+              <span data-i18n="hunUnit" class="block text-[11px] text-center text-[#98A0AA] mt-1">сотые</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="sprintDateInput" data-i18n="dateLabel" class="block text-xs font-semibold text-[#98A0AA] mb-1.5">Дата</label>
+            <input id="sprintDateInput" type="date" required
+              class="w-full bg-[#0D0E10] border border-[#24282E] focus:border-[#67D4E3] focus:outline-none rounded-lg px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label for="sprintTypeInput" data-i18n="startTypeLabel" class="block text-xs font-semibold text-[#98A0AA] mb-1.5">Старт</label>
+            <select id="sprintTypeInput"
+              class="w-full bg-[#0D0E10] border border-[#24282E] focus:border-[#67D4E3] focus:outline-none rounded-lg px-3 py-2 text-sm text-white">
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" data-i18n="saveResultBtn" class="btn-aqua w-full py-3.5 text-sm sm:text-base cursor-pointer">
+          Сохранить результат
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: MONTHLY GOAL ==================== -->
+  <div id="goalModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="card w-full max-w-sm p-5">
+      <h3 data-i18n="goalModalTitle" class="text-base font-bold text-white mb-1">Цель на месяц (метры)</h3>
+      <p data-i18n="goalModalSub" class="text-xs text-[#98A0AA] mb-4">Укажи целевой объём на текущий месяц</p>
+      <input id="goalInput" type="number" min="1000" max="300000" step="1000"
+        class="w-full bg-[#0D0E10] border border-[#67D4E3] rounded-xl px-3.5 py-2.5 text-xl font-bold text-white mb-4 focus:outline-none" />
+      <div class="flex gap-2">
+        <button type="button" id="cancelGoalBtn" data-i18n="cancelBtn" class="flex-1 py-2.5 rounded-xl bg-[#1B1E22] text-sm text-[#98A0AA] cursor-pointer">Отмена</button>
+        <button type="button" id="saveGoalBtn" data-i18n="saveBtn" class="flex-1 btn-aqua py-2.5 text-sm cursor-pointer">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div class="bg-[#1B1E22] border border-[#67D4E3] text-white px-4 py-2.5 rounded-xl text-sm font-medium">
+      <span id="toastText">Сохранено</span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'swimtrack_app_data_v4';
+      const LANG_KEY = 'swimtrack_lang_v3';
+
+      /**
+       * Generates the 512x512 brand mark PNG:
+       * - Matte black (#0D0E10) background
+       * - Clean 'ST' monogram with white 'S' (#FFFFFF) and turquoise cyan 'T' (#67D4E3)
+       * - Two smooth turquoise cyan (#67D4E3) waves underneath 'ST'
+       */
+      function generateBrandIconDataUrl() {
+        const size = 512;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        // 1. Matte black background
+        ctx.fillStyle = '#0D0E10';
+        ctx.fillRect(0, 0, size, size);
+
+        // 2. Monogram 'ST' (S = #FFFFFF, T = #67D4E3)
+        ctx.save();
+        ctx.textBaseline = 'alphabetic';
+        ctx.font = '700 228px "Oswald", "Arial Narrow", Impact, sans-serif';
+
+        const letterGap = 12;
+        const sWidth = ctx.measureText('S').width;
+        const tWidth = ctx.measureText('T').width;
+        const totalW = sWidth + letterGap + tWidth;
+        const startX = (size - totalW) / 2;
+        const baseY = 296;
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillText('S', startX, baseY);
+
+        ctx.fillStyle = '#67D4E3';
+        ctx.fillText('T', startX + sWidth + letterGap, baseY);
+
+        // 3. Two neat smooth turquoise cyan waves beneath 'ST'
+        const waveLeft = startX + 8;
+        const waveRight = startX + totalW - 8;
+        const waveSpan = waveRight - waveLeft;
+        const segW = waveSpan / 4;
+
+        // Wave 1 (upper wave)
+        const y1 = baseY + 34;
+        const amp1 = 11;
+        ctx.strokeStyle = '#67D4E3';
+        ctx.lineWidth = 10;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(waveLeft, y1);
+        ctx.bezierCurveTo(
+          waveLeft + segW * 0.5, y1 - amp1,
+          waveLeft + segW * 0.5, y1 + amp1,
+          waveLeft + segW, y1
+        );
+        ctx.bezierCurveTo(
+          waveLeft + segW * 1.5, y1 - amp1,
+          waveLeft + segW * 1.5, y1 + amp1,
+          waveLeft + segW * 2, y1
+        );
+        ctx.bezierCurveTo(
+          waveLeft + segW * 2.5, y1 - amp1,
+          waveLeft + segW * 2.5, y1 + amp1,
+          waveLeft + segW * 3, y1
+        );
+        ctx.bezierCurveTo(
+          waveLeft + segW * 3.5, y1 - amp1,
+          waveLeft + segW * 3.5, y1 + amp1,
+          waveRight, y1
+        );
+        ctx.stroke();
+
+        // Wave 2 (lower wave)
+        const y2 = y1 + 26;
+        const amp2 = 9;
+        ctx.globalAlpha = 0.72;
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.moveTo(waveLeft + 10, y2);
+        ctx.bezierCurveTo(
+          waveLeft + 10 + segW * 0.5, y2 - amp2,
+          waveLeft + 10 + segW * 0.5, y2 + amp2,
+          waveLeft + 10 + segW, y2
+        );
+        ctx.bezierCurveTo(
+          waveLeft + 10 + segW * 1.5, y2 - amp2,
+          waveLeft + 10 + segW * 1.5, y2 + amp2,
+          waveLeft + 10 + segW * 2, y2
+        );
+        ctx.bezierCurveTo(
+          waveLeft + 10 + segW * 2.5, y2 - amp2,
+          waveLeft + 10 + segW * 2.5, y2 + amp2,
+          waveLeft + 10 + segW * 3, y2
+        );
+        ctx.bezierCurveTo(
+          waveLeft + 10 + segW * 3.5, y2 - amp2,
+          waveLeft + 10 + segW * 3.5, y2 + amp2,
+          waveRight - 10, y2
+        );
+        ctx.stroke();
+        ctx.restore();
+
+        return canvas.toDataURL('image/png');
+      }
+
+      function applyBrandIconAssets() {
+        const pngDataUrl = generateBrandIconDataUrl();
+
+        document.querySelectorAll('.brand-icon-img').forEach(img => {
+          img.src = pngDataUrl;
+        });
+
+        const fav = document.getElementById('faviconLink');
+        if (fav) fav.href = pngDataUrl;
+
+        const appleIcon = document.getElementById('appleTouchIcon');
+        if (appleIcon) appleIcon.href = pngDataUrl;
+
+        const manifest = {
+          name: 'SWIMTRACK — Swimming Performance Tracker',
+          short_name: 'SWIMTRACK',
+          description: 'Track swimming meters by session and month, strokes, tempo/SPM, and 25m–200m sprint times',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#0D0E10',
+          theme_color: '#0D0E10',
+          icons: [
+            { src: pngDataUrl, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+            { src: pngDataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestLink = document.getElementById('manifestLink');
+        if (manifestLink) manifestLink.href = URL.createObjectURL(blob);
+      }
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(applyBrandIconAssets);
+      } else {
+        applyBrandIconAssets();
+      }
+
+      // PWA install prompt handler
+      let deferredInstallPrompt = null;
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        const banner = document.getElementById('installBanner');
+        if (banner) banner.classList.remove('hidden');
+      });
+
+      const I18N = {
+        ru: {
+          splashSub: 'Учёт объёма тренировок, стилей, темпа и спринтов',
+          splashTapHint: 'Нажми в любом месте экрана, чтобы войти',
+          installAppTitle: 'Установить SWIMTRACK на экран',
+          installAppSub: 'Быстрый запуск с иконкой ST на телефоне или ПК',
+          installAppBtn: 'Установить',
+          tabTrainings: 'Тренировки',
+          tabSprints: 'Спринты',
+          volumeFor: 'Объём за',
+          goalLabel: 'Цель:',
+          mShort: 'м',
+          metersWord: 'метров',
+          workoutsThisMonth: (n) => `${n} тренировок в этом месяце`,
+          trendHigher: (pct) => `+${pct}% выше среднего объёма`,
+          trendLower: (pct) => `${pct}% от среднего объёма`,
+          trendSteady: 'Стабильный объём тренировок',
+          avgTempoFmt: (spm) => `Средний темп: ${spm} SPM`,
+          noTempoFmt: 'Темп не указан',
+          addWorkoutBtn: 'Добавить тренировку',
+          monthlyPlan: 'Выполнение месячного плана',
+          metersByStyleTitle: 'Метры по стилям за месяц',
+          volumeDistribution: 'Распределение объёма',
+          volumeTrendTitle: 'Тенденция объёма и темпа',
+          volumeTrendSub: 'Дистанция (м) и средний темп (SPM) за последние 8 тренировок',
+          avgWorkoutLabel: 'Средняя трен.',
+          workoutHistoryTitle: 'История тренировок',
+          resetDemoBtn: 'Заполнить демо-данными',
+          sprintsHeaderTitle: 'Спринтерские дистанции',
+          sprintsHeaderSub: 'Контрольные отрезки 25, 50, 100 и 200 м — личные рекорды, темп и прогресс',
+          logSprintBtn: 'Записать результат',
+          resultsLogTitle: 'Журнал результатов',
+          filterAll: 'Все',
+          colDist: 'Дистанция',
+          colStroke: 'Стиль',
+          colStart: 'Старт',
+          colTempo: 'Темп',
+          colDate: 'Дата',
+          colTime: 'Время',
+          footerWish: 'Хороших тренировок!)',
+          footerAuthor: '— сделано Голубевым Савелием',
+          feedbackLabel: 'Отзывы и связь:',
+          toastEmailCopied: 'Почта для отзывов скопирована',
+          modalNewWorkoutTitle: 'Новая тренировка',
+          segmentsByStyle: 'Отрезки по стилям',
+          addStyleBtn: '+ Добавить стиль',
+          totalForWorkout: 'Итого за тренировку:',
+          tempoLabel: 'Темп (циклов/мин, SPM)',
+          tempoShortLabel: 'Темп (SPM)',
+          feelingLabel: 'Самочувствие (1–5)',
+          dateLabel: 'Дата',
+          noteLabel: 'Заметка (по желанию)',
+          notePlaceholder: 'Например: работа в ластах Powerfin, выходы',
+          saveWorkoutBtn: 'Сохранить тренировку',
+          modalLogSprintTitle: 'Записать спринт',
+          distanceLabel: 'Дистанция',
+          strokeLabel: 'Стиль плавания',
+          timeLabel: 'Время (мин : сек . сотые)',
+          minUnit: 'мин',
+          secUnit: 'сек',
+          hunUnit: 'сотые',
+          startTypeLabel: 'Старт',
+          saveResultBtn: 'Сохранить результат',
+          goalModalTitle: 'Цель на месяц (метры)',
+          goalModalSub: 'Укажи целевой объём на текущий месяц',
+          cancelBtn: 'Отмена',
+          saveBtn: 'Сохранить',
+          noWorkoutsYet: 'Пока нет записей',
+          noWorkoutsHint: 'Нажми «Добавить тренировку», чтобы записать метры по стилям',
+          feelingBadge: 'Самочувствие:',
+          metersCardUnit: 'метров',
+          noMeasurements: 'Нет замеров',
+          noSprintsFiltered: 'На эту дистанцию пока нет записанных результатов.',
+          secShort: 'с',
+          spmShort: 'SPM',
+          toastWorkoutSaved: 'Тренировка сохранена',
+          toastDeleted: 'Запись удалена',
+          toastSprintSaved: (d) => `Результат ${d} м сохранён`,
+          toastGoalUpdated: 'Цель месяца обновлена',
+          toastDemoRestored: 'Демо-данные загружены',
+          months: [
+            'январь', 'февраль', 'март', 'апрель', 'май', 'июнь',
+            'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'
+          ],
+          styles: {
+            'Кроль': 'Кроль',
+            'На спине': 'Спина',
+            'Брасс': 'Брасс',
+            'Баттерфляй': 'Батт',
+            'Комплекс': 'Комплекс'
+          },
+          startTypes: {
+            'С тумбы': 'С тумбы',
+            'С воды': 'С воды',
+            'В ластах': 'В ластах'
+          }
+        },
+        en: {
+          splashSub: 'Track workout volume, strokes, tempo, and sprints',
+          splashTapHint: 'Tap anywhere on the screen to enter',
+          installAppTitle: 'Install SWIMTRACK on Home Screen',
+          installAppSub: 'Launch with the ST monogram icon on phone or desktop',
+          installAppBtn: 'Install',
+          tabTrainings: 'Workouts',
+          tabSprints: 'Sprints',
+          volumeFor: 'Volume for',
+          goalLabel: 'Goal:',
+          mShort: 'm',
+          metersWord: 'meters',
+          workoutsThisMonth: (n) => `${n} workouts this month`,
+          trendHigher: (pct) => `+${pct}% above avg volume`,
+          trendLower: (pct) => `${pct}% vs avg volume`,
+          trendSteady: 'Steady training volume',
+          avgTempoFmt: (spm) => `Avg tempo: ${spm} SPM`,
+          noTempoFmt: 'No tempo logged',
+          addWorkoutBtn: 'Add workout',
+          monthlyPlan: 'Monthly target progress',
+          metersByStyleTitle: 'Meters by stroke this month',
+          volumeDistribution: 'Volume split',
+          volumeTrendTitle: 'Volume & tempo trend',
+          volumeTrendSub: 'Distance (m) and average tempo (SPM) over the last 8 workouts',
+          avgWorkoutLabel: 'Avg workout',
+          workoutHistoryTitle: 'Workout history',
+          resetDemoBtn: 'Fill demo data',
+          sprintsHeaderTitle: 'Sprint distances',
+          sprintsHeaderSub: 'Time trials for 25, 50, 100 & 200 m — personal bests, tempo & progress',
+          logSprintBtn: 'Log result',
+          resultsLogTitle: 'Results log',
+          filterAll: 'All',
+          colDist: 'Distance',
+          colStroke: 'Stroke',
+          colStart: 'Start',
+          colTempo: 'Tempo',
+          colDate: 'Date',
+          colTime: 'Time',
+          footerWish: 'Have great workouts!)',
+          footerAuthor: '— made by Saveliy Golubev',
+          feedbackLabel: 'Feedback & contact:',
+          toastEmailCopied: 'Feedback email copied',
+          modalNewWorkoutTitle: 'New workout',
+          segmentsByStyle: 'Sets by stroke',
+          addStyleBtn: '+ Add stroke',
+          totalForWorkout: 'Total for workout:',
+          tempoLabel: 'Tempo (strokes/min, SPM)',
+          tempoShortLabel: 'Tempo (SPM)',
+          feelingLabel: 'Feeling (1–5)',
+          dateLabel: 'Date',
+          noteLabel: 'Note (optional)',
+          notePlaceholder: 'E.g., Powerfin drills, underwater kicks',
+          saveWorkoutBtn: 'Save workout',
+          modalLogSprintTitle: 'Log sprint',
+          distanceLabel: 'Distance',
+          strokeLabel: 'Stroke',
+          timeLabel: 'Time (min : sec . hundredths)',
+          minUnit: 'min',
+          secUnit: 'sec',
+          hunUnit: '1/100s',
+          startTypeLabel: 'Start',
+          saveResultBtn: 'Save result',
+          goalModalTitle: 'Monthly goal (meters)',
+          goalModalSub: 'Set your target volume for this month',
+          cancelBtn: 'Cancel',
+          saveBtn: 'Save',
+          noWorkoutsYet: 'No workouts yet',
+          noWorkoutsHint: 'Tap "Add workout" to log meters by stroke',
+          feelingBadge: 'Feeling:',
+          metersCardUnit: 'meters',
+          noMeasurements: 'No times yet',
+          noSprintsFiltered: 'No logged results for this distance yet.',
+          secShort: 's',
+          spmShort: 'SPM',
+          toastWorkoutSaved: 'Workout saved',
+          toastDeleted: 'Entry deleted',
+          toastSprintSaved: (d) => `${d} m result saved`,
+          toastGoalUpdated: 'Monthly goal updated',
+          toastDemoRestored: 'Demo data loaded',
+          months: [
+            'January', 'February', 'March', 'April', 'May', 'June',
+            'July', 'August', 'September', 'October', 'November', 'December'
+          ],
+          styles: {
+            'Кроль': 'Freestyle',
+            'На спине': 'Backstroke',
+            'Брасс': 'Breaststroke',
+            'Баттерфляй': 'Butterfly',
+            'Комплекс': 'IM'
+          },
+          startTypes: {
+            'С тумбы': 'Dive',
+            'С воды': 'Push',
+            'В ластах': 'Fins'
+          }
+        }
+      };
+
+      const STYLES_META = {
+        'Кроль':      { color: '#67D4E3' },
+        'На спине':   { color: '#FFFFFF' },
+        'Брасс':      { color: '#3B82F6' },
+        'Баттерфляй': { color: '#A78BFA' },
+        'Комплекс':   { color: '#64748B' }
+      };
+
+      const ALL_STYLES = ['Кроль', 'На спине', 'Брасс', 'Баттерфляй', 'Комплекс'];
+      const ALL_START_TYPES = ['С тумбы', 'С воды', 'В ластах'];
+
+      // Application state
+      let workouts = [];
+      let sprints = [];
+      let monthGoal = 50000;
+      let sprintFilterDist = 'all';
+      let currentLang = 'ru';
+      let volumeChartInstance = null;
+      let appInitialized = false;
+
+      function t(key) {
+        return I18N[currentLang][key];
+      }
+
+      function styleLabel(ruKey) {
+        return I18N[currentLang].styles[ruKey] || ruKey;
+      }
+
+      function startTypeLabel(ruKey) {
+        return I18N[currentLang].startTypes[ruKey] || ruKey;
+      }
+
+      function daysAgoIso(days) {
+        const d = new Date();
+        d.setDate(d.getDate() - days);
+        return d.toISOString().split('T')[0];
+      }
+
+      function getDemoWorkouts() {
+        return [
+          {
+            id: 1,
+            date: daysAgoIso(1),
+            feeling: 5,
+            tempo: 38,
+            note: 'Скоростная работа + серии в ластах Powerfin',
+            segments: [
+              { style: 'Кроль', meters: 2000 },
+              { style: 'Баттерфляй', meters: 600 },
+              { style: 'Комплекс', meters: 400 }
+            ]
+          },
+          {
+            id: 2,
+            date: daysAgoIso(3),
+            feeling: 4,
+            tempo: 35,
+            note: 'Техника поворотов и выходов',
+            segments: [
+              { style: 'Кроль', meters: 1800 },
+              { style: 'На спине', meters: 900 },
+              { style: 'Брасс', meters: 500 }
+            ]
+          },
+          {
+            id: 3,
+            date: daysAgoIso(5),
+            feeling: 4,
+            tempo: 33,
+            note: 'Аэробный объём',
+            segments: [
+              { style: 'Кроль', meters: 2800 },
+              { style: 'Комплекс', meters: 800 }
+            ]
+          },
+          {
+            id: 4,
+            date: daysAgoIso(8),
+            feeling: 3,
+            tempo: 32,
+            note: 'Работа на ноги с доской и без',
+            segments: [
+              { style: 'Брасс', meters: 1200 },
+              { style: 'Кроль', meters: 1600 }
+            ]
+          },
+          {
+            id: 5,
+            date: daysAgoIso(10),
+            feeling: 4,
+            tempo: 37,
+            note: 'Контрольные полтинники',
+            segments: [
+              { style: 'Кроль', meters: 2000 },
+              { style: 'На спине', meters: 700 },
+              { style: 'Баттерфляй', meters: 500 }
+            ]
+          }
+        ];
+      }
+
+      function getDemoSprints() {
+        return [
+          { id: 201, dist: 50,  style: 'Кроль',      tempo: 48, timeMs: 2684,  date: daysAgoIso(1),  startType: 'С тумбы' },
+          { id: 202, dist: 50,  style: 'Кроль',      tempo: 46, timeMs: 2735,  date: daysAgoIso(9),  startType: 'С тумбы' },
+          { id: 203, dist: 100, style: 'Кроль',      tempo: 44, timeMs: 5912,  date: daysAgoIso(3),  startType: 'С тумбы' },
+          { id: 204, dist: 100, style: 'Кроль',      tempo: 43, timeMs: 6045,  date: daysAgoIso(14), startType: 'С тумбы' },
+          { id: 205, dist: 25,  style: 'Баттерфляй', tempo: 52, timeMs: 1320,  date: daysAgoIso(4),  startType: 'С тумбы' },
+          { id: 206, dist: 50,  style: 'На спине',   tempo: 42, timeMs: 3140,  date: daysAgoIso(6),  startType: 'С воды' },
+          { id: 207, dist: 200, style: 'Комплекс',   tempo: 39, timeMs: 14260, date: daysAgoIso(11), startType: 'С тумбы' }
+        ];
+      }
+
+      function getInitialWorkouts() {
+        return [];
+      }
+
+      function getInitialSprints() {
+        return [];
+      }
+
+      function saveAppData() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ workouts, sprints, monthGoal }));
+        } catch (e) {}
+      }
+
+      function enterMainApp() {
+        const splashEl = document.getElementById('splashScreen');
+        const shellEl = document.getElementById('appShell');
+        if (splashEl) {
+          splashEl.style.display = 'none';
+          splashEl.classList.add('hidden');
+        }
+        if (shellEl) {
+          shellEl.style.display = 'block';
+          shellEl.classList.remove('hidden');
+        }
+        renderTrainings();
+        renderSprints();
+      }
+
+      function returnToSplash() {
+        const splashEl = document.getElementById('splashScreen');
+        const shellEl = document.getElementById('appShell');
+        if (shellEl) {
+          shellEl.style.display = 'none';
+          shellEl.classList.add('hidden');
+        }
+        if (splashEl) {
+          splashEl.style.display = 'flex';
+          splashEl.classList.remove('hidden');
+        }
+      }
+
+      function formatNum(n) {
+        return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+      }
+
+      function formatDate(iso) {
+        const p = iso.split('-');
+        return p.length === 3 ? `${p[2]}.${p[1]}.${p[0]}` : iso;
+      }
+
+      function formatSprintTime(totalHundredths) {
+        const mins = Math.floor(totalHundredths / 6000);
+        const rem = totalHundredths % 6000;
+        const secs = Math.floor(rem / 100);
+        const cs = rem % 100;
+        const csStr = cs < 10 ? `0${cs}` : `${cs}`;
+        if (mins > 0) {
+          const secStr = secs < 10 ? `0${secs}` : `${secs}`;
+          return `${mins}:${secStr}.${csStr}`;
+        }
+        return `${secs}.${csStr} ${t('secShort')}`;
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        document.getElementById('toastText').textContent = msg;
+        el.classList.remove('opacity-0', 'translate-y-2');
+        clearTimeout(el._timer);
+        el._timer = setTimeout(() => el.classList.add('opacity-0', 'translate-y-2'), 2300);
+      }
+
+      function getWorkoutTotalMeters(w) {
+        return (w.segments || []).reduce((sum, s) => sum + Number(s.meters || 0), 0);
+      }
+
+      // ==================== LANGUAGE & SELECTS ====================
+      function populateSelectOptions() {
+        const styleSelect = document.getElementById('sprintStyleInput');
+        if (styleSelect) {
+          const prevStyle = styleSelect.value || 'Кроль';
+          styleSelect.innerHTML = ALL_STYLES.map(st =>
+            `<option value="${st}" ${st === prevStyle ? 'selected' : ''}>${styleLabel(st)}</option>`
+          ).join('');
+        }
+
+        const startSelect = document.getElementById('sprintTypeInput');
+        if (startSelect) {
+          const prevStart = startSelect.value || 'С тумбы';
+          startSelect.innerHTML = ALL_START_TYPES.map(st =>
+            `<option value="${st}" ${st === prevStart ? 'selected' : ''}>${startTypeLabel(st)}</option>`
+          ).join('');
+        }
+
+        document.querySelectorAll('#segmentsContainer .segment-row').forEach(row => {
+          const sel = row.querySelector('.seg-style');
+          if (!sel) return;
+          const currentVal = sel.value || 'Кроль';
+          sel.innerHTML = ALL_STYLES.map(st =>
+            `<option value="${st}" ${st === currentVal ? 'selected' : ''}>${styleLabel(st)}</option>`
+          ).join('');
+        });
+      }
+
+      function applyLanguage() {
+        document.documentElement.lang = currentLang;
+
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+          const active = btn.dataset.lang === currentLang;
+          btn.classList.toggle('tab-active', active);
+          btn.classList.toggle('text-[#98A0AA]', !active);
+        });
+
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const key = el.getAttribute('data-i18n');
+          const val = t(key);
+          if (typeof val === 'string') {
+            el.textContent = val;
+          }
+        });
+
+        const noteInput = document.getElementById('workoutNoteInput');
+        if (noteInput) noteInput.placeholder = t('notePlaceholder');
+
+        document.querySelectorAll('.footer-wish').forEach(el => {
+          el.textContent = t('footerWish');
+        });
+        document.querySelectorAll('.footer-author').forEach(el => {
+          el.textContent = t('footerAuthor');
+        });
+
+        populateSelectOptions();
+        renderTrainings();
+        renderSprints();
+      }
+
+      // ==================== RENDER WORKOUTS TAB ====================
+      function renderTrainings() {
+        const sorted = [...workouts].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+        const now = new Date();
+        const curY = now.getFullYear();
+        const curM = now.getMonth();
+
+        document.getElementById('currentMonthName').textContent = t('months')[curM];
+
+        let monthMeters = 0;
+        let monthWorkoutsCount = 0;
+        const styleSums = {
+          'Кроль': 0,
+          'На спине': 0,
+          'Брасс': 0,
+          'Баттерфляй': 0,
+          'Комплекс': 0
+        };
+
+        sorted.forEach(w => {
+          const d = new Date(w.date + 'T00:00:00');
+          if (d.getFullYear() === curY && d.getMonth() === curM) {
+            monthWorkoutsCount++;
+            (w.segments || []).forEach(seg => {
+              const m = Number(seg.meters) || 0;
+              monthMeters += m;
+              if (styleSums[seg.style] !== undefined) {
+                styleSums[seg.style] += m;
+              }
+            });
+          }
+        });
+
+        document.getElementById('monthMetersTotal').textContent = formatNum(monthMeters);
+        document.getElementById('goalDisplay').textContent = formatNum(monthGoal);
+        document.getElementById('monthSummarySub').textContent = t('workoutsThisMonth')(monthWorkoutsCount);
+
+        const tempoEntries = sorted.filter(w => Number(w.tempo) > 0).map(w => Number(w.tempo));
+        const tempoBadge = document.getElementById('avgTempoBadge');
+        if (tempoEntries.length > 0) {
+          const avgTempo = Math.round(tempoEntries.reduce((a, b) => a + b, 0) / tempoEntries.length);
+          tempoBadge.textContent = t('avgTempoFmt')(avgTempo);
+        } else {
+          tempoBadge.textContent = t('noTempoFmt');
+        }
+
+        const trendBadge = document.getElementById('monthTrendBadge');
+        if (sorted.length >= 2) {
+          const latestM = getWorkoutTotalMeters(sorted[0]);
+          const avgM = sorted.reduce((acc, w) => acc + getWorkoutTotalMeters(w), 0) / sorted.length;
+          const diffPct = Math.round(((latestM - avgM) / avgM) * 100);
+          if (diffPct > 0) {
+            trendBadge.textContent = t('trendHigher')(diffPct);
+          } else if (diffPct < 0) {
+            trendBadge.textContent = t('trendLower')(diffPct);
+          } else {
+            trendBadge.textContent = t('trendSteady');
+          }
+        } else {
+          trendBadge.textContent = t('trendSteady');
+        }
+
+        const pct = Math.min(100, Math.round((monthMeters / monthGoal) * 100));
+        document.getElementById('goalPercentLabel').textContent = `${pct}%`;
+        document.getElementById('goalBarFill').style.width = `${pct}%`;
+
+        const barEl = document.getElementById('styleStackedBar');
+        const gridEl = document.getElementById('styleBreakdownGrid');
+
+        if (monthMeters === 0) {
+          barEl.innerHTML = `<div class="w-full h-full bg-[#1B1E22]"></div>`;
+        } else {
+          barEl.innerHTML = ALL_STYLES.map(st => {
+            const val = styleSums[st];
+            if (!val) return '';
+            const wPct = (val / monthMeters) * 100;
+            return `<div style="width:${wPct}%; background:${STYLES_META[st].color};" title="${styleLabel(st)}: ${formatNum(val)} ${t('mShort')}"></div>`;
+          }).join('');
+        }
+
+        gridEl.innerHTML = ALL_STYLES.map(st => {
+          const val = styleSums[st];
+          const share = monthMeters > 0 ? Math.round((val / monthMeters) * 100) : 0;
+          return `
+            <div class="bg-[#0D0E10] border border-[#24282E] rounded-xl p-3">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${STYLES_META[st].color}"></span>
+                <span class="text-xs font-medium text-[#98A0AA] truncate">${styleLabel(st)}</span>
+              </div>
+              <div class="text-sm sm:text-base font-bold text-white">${formatNum(val)} ${t('mShort')}</div>
+              <div class="text-[11px] text-[#6E7785]">${share}%</div>
+            </div>
+          `;
+        }).join('');
+
+        if (sorted.length > 0) {
+          const allSum = sorted.reduce((acc, w) => acc + getWorkoutTotalMeters(w), 0);
+          document.getElementById('avgWorkoutMeters').textContent = `${formatNum(allSum / sorted.length)} ${t('mShort')}`;
+        } else {
+          document.getElementById('avgWorkoutMeters').textContent = `0 ${t('mShort')}`;
+        }
+
+        const listEl = document.getElementById('workoutsContainer');
+        if (sorted.length === 0) {
+          listEl.innerHTML = `
+            <div class="card p-8 text-center">
+              <p class="text-sm font-semibold text-white mb-1">${t('noWorkoutsYet')}</p>
+              <p class="text-xs text-[#98A0AA]">${t('noWorkoutsHint')}</p>
+            </div>
+          `;
+        } else {
+          listEl.innerHTML = sorted.map(w => {
+            const totalM = getWorkoutTotalMeters(w);
+            const badgesHtml = (w.segments || []).map(seg => `
+              <span class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-lg bg-[#0D0E10] border border-[#24282E] text-white">
+                <span class="w-2 h-2 rounded-full" style="background:${STYLES_META[seg.style]?.color || '#67D4E3'}"></span>
+                <span>${styleLabel(seg.style)}:</span>
+                <strong class="text-[#67D4E3]">${formatNum(seg.meters)} ${t('mShort')}</strong>
+              </span>
+            `).join('');
+
+            const tempoChip = Number(w.tempo) > 0
+              ? `<span class="text-xs px-2 py-0.5 rounded-md bg-[#67D4E3]/15 text-[#67D4E3] font-semibold">${Number(w.tempo)} ${t('spmShort')}</span>`
+              : '';
+
+            return `
+              <div class="card p-4 sm:p-5 flex flex-col gap-3">
+                <div class="flex items-start justify-between gap-3">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-lg sm:text-xl font-extrabold text-white">${formatNum(totalM)} ${t('mShort')}</span>
+                      <span class="text-xs text-[#98A0AA]">• ${formatDate(w.date)}</span>
+                      ${tempoChip}
+                      <span class="text-xs px-2 py-0.5 rounded-md bg-[#1B1E22] text-[#98A0AA]">
+                        ${t('feelingBadge')} <strong class="text-white">${w.feeling}/5</strong>
+                      </span>
+                    </div>
+                    ${w.note ? `<p class="text-xs text-[#98A0AA] mt-1">${escapeHtml(w.note)}</p>` : ''}
+                  </div>
+
+                  <button type="button" data-del-w="${w.id}" class="del-workout-btn text-[#6E7785] hover:text-white p-1.5 rounded-lg hover:bg-[#1B1E22] transition cursor-pointer">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/>
+                    </svg>
+                  </button>
+                </div>
+
+                <div class="flex flex-wrap gap-1.5">
+                  ${badgesHtml}
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        renderVolumeChart(sorted);
+      }
+
+      function renderVolumeChart(sortedDesc) {
+        const canvas = document.getElementById('volumeChartCanvas');
+        if (!canvas || typeof Chart === 'undefined') return;
+
+        const points = [...sortedDesc].slice(0, 8).reverse();
+        const labels = points.map(w => w.date.slice(5).split('-').reverse().join('.'));
+        const values = points.map(w => getWorkoutTotalMeters(w));
+        const tempos = points.map(w => Number(w.tempo) || null);
+        const barColors = values.map((_, idx) => idx === values.length - 1 ? '#67D4E3' : '#233B43');
+
+        if (volumeChartInstance) {
+          volumeChartInstance.destroy();
+          volumeChartInstance = null;
+        }
+
+        volumeChartInstance = new Chart(canvas, {
+          type: 'bar',
+          data: {
+            labels: labels.length ? labels : ['—'],
+            datasets: [
+              {
+                type: 'bar',
+                yAxisID: 'yMeters',
+                label: t('metersWord'),
+                data: values.length ? values : [0],
+                backgroundColor: barColors.length ? barColors : ['#233B43'],
+                borderRadius: 8,
+                maxBarThickness: 38
+              },
+              {
+                type: 'line',
+                yAxisID: 'yTempo',
+                label: t('spmShort'),
+                data: tempos.length ? tempos : [0],
+                borderColor: '#FFFFFF',
+                backgroundColor: '#FFFFFF',
+                borderWidth: 2,
+                pointRadius: 3.5,
+                pointBackgroundColor: '#67D4E3',
+                tension: 0.3,
+                spanGaps: true
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                display: true,
+                labels: { color: '#98A0AA', font: { size: 11, family: 'Inter' }, boxWidth: 12 }
+              },
+              tooltip: {
+                backgroundColor: '#1B1E22',
+                titleColor: '#98A0AA',
+                bodyColor: '#FFFFFF',
+                borderColor: '#67D4E3',
+                borderWidth: 1,
+                callbacks: {
+                  label: (ctx) => ctx.dataset.yAxisID === 'yTempo'
+                    ? `${ctx.parsed.y || '—'} ${t('spmShort')}`
+                    : `${formatNum(ctx.parsed.y)} ${t('mShort')}`
+                }
+              }
+            },
+            scales: {
+              x: {
+                grid: { display: false },
+                ticks: { color: '#6E7785', font: { size: 11, family: 'Inter' } }
+              },
+              yMeters: {
+                position: 'left',
+                beginAtZero: true,
+                grid: { color: '#24282E' },
+                ticks: { color: '#67D4E3', font: { size: 11, family: 'Inter' } }
+              },
+              yTempo: {
+                position: 'right',
+                beginAtZero: false,
+                suggestedMin: 20,
+                suggestedMax: 65,
+                grid: { drawOnChartArea: false },
+                ticks: { color: '#98A0AA', font: { size: 11, family: 'Inter' } }
+              }
+            }
+          }
+        });
+      }
+
+      // ==================== RENDER SPRINTS TAB (25m - 200m) ====================
+      function renderSprints() {
+        const distances = [25, 50, 100, 200];
+        const pbContainer = document.getElementById('sprintPbCards');
+
+        pbContainer.innerHTML = distances.map(d => {
+          const matches = sprints.filter(s => Number(s.dist) === d);
+          if (matches.length === 0) {
+            return `
+              <div class="card p-4">
+                <div class="text-xs font-bold text-[#98A0AA]">${d} ${t('metersCardUnit')}</div>
+                <div class="text-xl font-extrabold text-[#5C6470] mt-1">—</div>
+                <div class="text-[11px] text-[#5C6470] mt-1">${t('noMeasurements')}</div>
+              </div>
+            `;
+          }
+          const best = matches.reduce((min, cur) => cur.timeMs < min.timeMs ? cur : min, matches[0]);
+
+          const sameStyleHistory = matches
+            .filter(m => m.style === best.style && m.id !== best.id)
+            .sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+
+          let pbDeltaBadge = '';
+          if (sameStyleHistory.length > 0) {
+            const diffSec = (best.timeMs - sameStyleHistory[0].timeMs) / 100;
+            if (diffSec < 0) {
+              pbDeltaBadge = `<span class="text-[10px] font-bold text-[#67D4E3]">${diffSec.toFixed(2)} ${t('secShort')}</span>`;
+            }
+          }
+
+          return `
+            <div class="card p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-[#98A0AA]">${d} ${t('metersCardUnit')}</span>
+                <div class="flex items-center gap-1.5">
+                  ${pbDeltaBadge}
+                  <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-[#67D4E3]/15 text-[#67D4E3]">PB</span>
+                </div>
+              </div>
+              <div class="text-xl sm:text-2xl font-extrabold text-white mt-1">${formatSprintTime(best.timeMs)}</div>
+              <div class="text-[11px] text-[#67D4E3] font-medium mt-0.5">${styleLabel(best.style)} • ${formatDate(best.date)}</div>
+            </div>
+          `;
+        }).join('');
+
+        const sorted = [...sprints].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+        const filtered = sprintFilterDist === 'all'
+          ? sorted
+          : sorted.filter(s => String(s.dist) === String(sprintFilterDist));
+
+        const listEl = document.getElementById('sprintResultsList');
+        const tableBody = document.getElementById('sprintTableBody');
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = `<p class="text-sm text-[#98A0AA] py-4 text-center">${t('noSprintsFiltered')}</p>`;
+          tableBody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-sm text-[#98A0AA]">${t('noSprintsFiltered')}</td></tr>`;
+          return;
+        }
+
+        tableBody.innerHTML = filtered.map(s => {
+          const sameGroup = sorted.filter(x => x.dist === s.dist && x.style === s.style);
+          const idx = sameGroup.findIndex(x => x.id === s.id);
+          let deltaHtml = '';
+          if (idx !== -1 && idx < sameGroup.length - 1) {
+            const prev = sameGroup[idx + 1];
+            const diffSec = (s.timeMs - prev.timeMs) / 100;
+            if (diffSec < 0) {
+              deltaHtml = `<span class="ml-2 text-xs font-bold text-[#67D4E3]">${diffSec.toFixed(2)} ${t('secShort')}</span>`;
+            } else if (diffSec > 0) {
+              deltaHtml = `<span class="ml-2 text-xs font-medium text-[#98A0AA]">+${diffSec.toFixed(2)} ${t('secShort')}</span>`;
+            }
+          }
+
+          return `
+            <tr class="hover:bg-[#1B1E22]/60 transition">
+              <td class="py-3 pr-3 font-bold text-white">${s.dist} ${t('mShort')}</td>
+              <td class="py-3 px-3 text-[#67D4E3] font-medium">${styleLabel(s.style)}</td>
+              <td class="py-3 px-3 text-[#98A0AA] text-xs">${startTypeLabel(s.startType || 'С тумбы')}</td>
+              <td class="py-3 px-3 text-white font-semibold text-xs">${s.tempo ? `${s.tempo} ${t('spmShort')}` : '—'}</td>
+              <td class="py-3 px-3 text-[#98A0AA] text-xs">${formatDate(s.date)}</td>
+              <td class="py-3 px-3 text-right font-extrabold text-white">${formatSprintTime(s.timeMs)}${deltaHtml}</td>
+              <td class="py-3 pl-2 text-right">
+                <button type="button" data-del-s="${s.id}" class="del-sprint-btn text-[#6E7785] hover:text-white p-1.5 rounded-lg hover:bg-[#15171A] transition cursor-pointer">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/>
+                  </svg>
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        listEl.innerHTML = filtered.map(s => {
+          const sameGroup = sorted.filter(x => x.dist === s.dist && x.style === s.style);
+          const idx = sameGroup.findIndex(x => x.id === s.id);
+          let deltaHtml = '';
+          if (idx !== -1 && idx < sameGroup.length - 1) {
+            const prev = sameGroup[idx + 1];
+            const diffSec = (s.timeMs - prev.timeMs) / 100;
+            if (diffSec < 0) {
+              deltaHtml = `<span class="text-xs font-bold text-[#67D4E3]">${diffSec.toFixed(2)} ${t('secShort')}</span>`;
+            } else if (diffSec > 0) {
+              deltaHtml = `<span class="text-xs font-medium text-[#98A0AA]">+${diffSec.toFixed(2)} ${t('secShort')}</span>`;
+            }
+          }
+
+          return `
+            <div class="bg-[#0D0E10] border border-[#24282E] rounded-xl px-4 py-3 flex items-center justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-sm font-bold text-white">${s.dist} ${t('mShort')} • ${styleLabel(s.style)}</span>
+                  <span class="text-[11px] px-2 py-0.5 rounded bg-[#15171A] text-[#98A0AA]">${startTypeLabel(s.startType || 'С тумбы')}</span>
+                  ${s.tempo ? `<span class="text-[11px] px-2 py-0.5 rounded bg-[#67D4E3]/15 text-[#67D4E3] font-semibold">${s.tempo} ${t('spmShort')}</span>` : ''}
+                </div>
+                <div class="text-xs text-[#6E7785] mt-0.5">${formatDate(s.date)}</div>
+              </div>
+
+              <div class="flex items-center gap-3">
+                <div class="text-right">
+                  <div class="text-base font-extrabold text-white">${formatSprintTime(s.timeMs)}</div>
+                  <div>${deltaHtml}</div>
+                </div>
+                <button type="button" data-del-s="${s.id}" class="del-sprint-btn text-[#6E7785] hover:text-white p-1.5 rounded-lg hover:bg-[#15171A] transition cursor-pointer">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, m => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[m]);
+      }
+
+      // ==================== STYLE SEGMENT ROWS ====================
+      function createSegmentRow(defaultStyle = 'Кроль', defaultMeters = 1500) {
+        const row = document.createElement('div');
+        row.className = 'segment-row grid grid-cols-12 gap-2 items-center';
+
+        const options = ALL_STYLES.map(st =>
+          `<option value="${st}" ${st === defaultStyle ? 'selected' : ''}>${styleLabel(st)}</option>`
+        ).join('');
+
+        row.innerHTML = `
+          <div class="col-span-6">
+            <select class="seg-style w-full bg-[#0D0E10] border border-[#24282E] focus:border-[#67D4E3] focus:outline-none rounded-lg px-3 py-2.5 text-sm text-white">
+              ${options}
+            </select>
+          </div>
+          <div class="col-span-5">
+            <input type="number" min="50" max="20000" step="50" value="${defaultMeters}" required
+              class="seg-meters w-full bg-[#0D0E10] border border-[#24282E] focus:border-[#67D4E3] focus:outline-none rounded-lg px-3 py-2.5 text-sm font-bold text-white" />
+          </div>
+          <div class="col-span-1 flex justify-end">
+            <button type="button" class="remove-seg-btn text-[#6E7785] hover:text-white p-1.5 cursor-pointer">✕</button>
+          </div>
+        `;
+        return row;
+      }
+
+      function recalcModalTotal() {
+        let sum = 0;
+        document.querySelectorAll('#segmentsContainer .seg-meters').forEach(inp => {
+          sum += Number(inp.value) || 0;
+        });
+        document.getElementById('modalTotalMeters').textContent = `${formatNum(sum)} ${t('mShort')}`;
+      }
+
+      function resetWorkoutFormRows() {
+        const container = document.getElementById('segmentsContainer');
+        container.innerHTML = '';
+        container.appendChild(createSegmentRow('Кроль', 2000));
+        container.appendChild(createSegmentRow('Комплекс', 500));
+        recalcModalTotal();
+      }
+
+      // ==================== EVENT BINDINGS ====================
+      function bindEvents() {
+        const splashEl = document.getElementById('splashScreen');
+        splashEl.addEventListener('click', (e) => {
+          if (e.target.closest('#splashLangSwitch')) return;
+          enterMainApp();
+        });
+        const enterBtn = document.getElementById('enterAppBtn');
+        if (enterBtn) {
+          enterBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            enterMainApp();
+          });
+        }
+        splashEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            enterMainApp();
+          }
+        });
+
+        document.getElementById('backToSplashBtn').addEventListener('click', returnToSplash);
+
+        const feedbackEmailBtn = document.getElementById('feedbackEmailBtn');
+        if (feedbackEmailBtn) {
+          feedbackEmailBtn.addEventListener('click', async () => {
+            const email = feedbackEmailBtn.dataset.email || 'swimtrack@mail.ru';
+            try {
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(email);
+              } else {
+                const tempInput = document.createElement('input');
+                tempInput.value = email;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                document.execCommand('copy');
+                document.body.removeChild(tempInput);
+              }
+              showToast(`${t('toastEmailCopied')}: ${email}`);
+            } catch (err) {
+              showToast(email);
+            }
+          });
+        }
+
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const lang = btn.dataset.lang;
+            if (lang === 'ru' || lang === 'en') {
+              currentLang = lang;
+              try { localStorage.setItem(LANG_KEY, currentLang); } catch (err) {}
+              applyLanguage();
+            }
+          });
+        });
+
+        document.getElementById('installAppBtn').addEventListener('click', async () => {
+          if (!deferredInstallPrompt) return;
+          deferredInstallPrompt.prompt();
+          await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          document.getElementById('installBanner').classList.add('hidden');
+        });
+
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.nav-tab').forEach(b => {
+              b.classList.remove('tab-active');
+              b.classList.add('text-[#98A0AA]');
+            });
+            btn.classList.add('tab-active');
+            btn.classList.remove('text-[#98A0AA]');
+
+            const tab = btn.dataset.tab;
+            document.getElementById('tab-trainings').classList.toggle('hidden', tab !== 'trainings');
+            document.getElementById('tab-sprints').classList.toggle('hidden', tab !== 'sprints');
+
+            if (tab === 'trainings') renderTrainings();
+            if (tab === 'sprints') renderSprints();
+          });
+        });
+
+        const wModal = document.getElementById('workoutModal');
+        document.getElementById('openWorkoutModalBtn').addEventListener('click', () => {
+          document.getElementById('workoutDateInput').value = new Date().toISOString().split('T')[0];
+          resetWorkoutFormRows();
+          wModal.classList.remove('hidden');
+          wModal.classList.add('flex');
+        });
+
+        document.getElementById('closeWorkoutModalBtn').addEventListener('click', () => {
+          wModal.classList.add('hidden');
+          wModal.classList.remove('flex');
+        });
+
+        document.getElementById('addSegmentBtn').addEventListener('click', () => {
+          document.getElementById('segmentsContainer').appendChild(createSegmentRow('На спине', 500));
+          recalcModalTotal();
+        });
+
+        document.getElementById('segmentsContainer').addEventListener('input', recalcModalTotal);
+        document.getElementById('segmentsContainer').addEventListener('click', (e) => {
+          const btn = e.target.closest('.remove-seg-btn');
+          if (!btn) return;
+          const rows = document.querySelectorAll('#segmentsContainer .segment-row');
+          if (rows.length > 1) {
+            btn.closest('.segment-row').remove();
+            recalcModalTotal();
+          }
+        });
+
+        document.getElementById('feelingBtns').addEventListener('click', (e) => {
+          const btn = e.target.closest('.feel-opt');
+          if (!btn) return;
+          document.querySelectorAll('.feel-opt').forEach(b => {
+            b.classList.remove('chip-selected');
+            b.classList.add('bg-[#1B1E22]', 'text-[#98A0AA]');
+          });
+          btn.classList.add('chip-selected');
+          btn.classList.remove('bg-[#1B1E22]', 'text-[#98A0AA]');
+          document.getElementById('workoutFeelingInput').value = btn.dataset.val;
+        });
+
+        document.getElementById('workoutForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const rows = document.querySelectorAll('#segmentsContainer .segment-row');
+          const merged = {};
+
+          rows.forEach(r => {
+            const st = r.querySelector('.seg-style').value;
+            const m = Math.max(0, Number(r.querySelector('.seg-meters').value) || 0);
+            if (m > 0) {
+              merged[st] = (merged[st] || 0) + m;
+            }
+          });
+
+          const segments = Object.keys(merged).map(st => ({ style: st, meters: merged[st] }));
+          if (segments.length === 0) return;
+
+          const tempoVal = Number(document.getElementById('workoutTempoInput').value) || 0;
+
+          workouts.unshift({
+            id: Date.now(),
+            date: document.getElementById('workoutDateInput').value || daysAgoIso(0),
+            feeling: Number(document.getElementById('workoutFeelingInput').value) || 4,
+            tempo: tempoVal > 0 ? tempoVal : null,
+            note: document.getElementById('workoutNoteInput').value.trim(),
+            segments
+          });
+
+          saveAppData();
+          renderTrainings();
+          document.getElementById('workoutNoteInput').value = '';
+          wModal.classList.add('hidden');
+          wModal.classList.remove('flex');
+          showToast(t('toastWorkoutSaved'));
+        });
+
+        document.getElementById('workoutsContainer').addEventListener('click', (e) => {
+          const btn = e.target.closest('.del-workout-btn');
+          if (!btn) return;
+          const id = Number(btn.dataset.delW);
+          workouts = workouts.filter(w => w.id !== id);
+          saveAppData();
+          renderTrainings();
+          showToast(t('toastDeleted'));
+        });
+
+        const sModal = document.getElementById('sprintModal');
+        document.getElementById('openSprintModalBtn').addEventListener('click', () => {
+          document.getElementById('sprintDateInput').value = new Date().toISOString().split('T')[0];
+          sModal.classList.remove('hidden');
+          sModal.classList.add('flex');
+        });
+
+        document.getElementById('closeSprintModalBtn').addEventListener('click', () => {
+          sModal.classList.add('hidden');
+          sModal.classList.remove('flex');
+        });
+
+        document.getElementById('sprintDistSelect').addEventListener('click', (e) => {
+          const btn = e.target.closest('.sp-dist-btn');
+          if (!btn) return;
+          document.querySelectorAll('.sp-dist-btn').forEach(b => {
+            b.classList.remove('chip-selected');
+            b.classList.add('bg-[#1B1E22]', 'text-white');
+          });
+          btn.classList.add('chip-selected');
+          btn.classList.remove('bg-[#1B1E22]', 'text-white');
+          document.getElementById('sprintDistInput').value = btn.dataset.d;
+        });
+
+        document.getElementById('sprintForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const dist = Number(document.getElementById('sprintDistInput').value) || 50;
+          const style = document.getElementById('sprintStyleInput').value;
+          const tempoVal = Number(document.getElementById('sprintTempoInput').value) || 0;
+          const min = Math.max(0, Number(document.getElementById('spMin').value) || 0);
+          const sec = Math.min(59, Math.max(0, Number(document.getElementById('spSec').value) || 0));
+          const ms = Math.min(99, Math.max(0, Number(document.getElementById('spMs').value) || 0));
+          const totalHundredths = Math.max(500, min * 6000 + sec * 100 + ms);
+
+          sprints.unshift({
+            id: Date.now(),
+            dist,
+            style,
+            tempo: tempoVal > 0 ? tempoVal : null,
+            timeMs: totalHundredths,
+            date: document.getElementById('sprintDateInput').value || daysAgoIso(0),
+            startType: document.getElementById('sprintTypeInput').value
+          });
+
+          saveAppData();
+          renderSprints();
+          sModal.classList.add('hidden');
+          sModal.classList.remove('flex');
+          showToast(t('toastSprintSaved')(dist));
+        });
+
+        document.getElementById('sprintDistFilter').addEventListener('click', (e) => {
+          const btn = e.target.closest('.sprint-filter-btn');
+          if (!btn) return;
+          sprintFilterDist = btn.dataset.dist;
+          document.querySelectorAll('.sprint-filter-btn').forEach(b => {
+            b.classList.remove('chip-selected');
+            b.classList.add('bg-[#1B1E22]', 'text-[#98A0AA]');
+          });
+          btn.classList.add('chip-selected');
+          btn.classList.remove('bg-[#1B1E22]', 'text-[#98A0AA]');
+          renderSprints();
+        });
+
+        function handleDeleteSprintClick(e) {
+          const btn = e.target.closest('.del-sprint-btn');
+          if (!btn) return;
+          const id = Number(btn.dataset.delS);
+          sprints = sprints.filter(s => s.id !== id);
+          saveAppData();
+          renderSprints();
+          showToast(t('toastDeleted'));
+        }
+
+        document.getElementById('sprintResultsList').addEventListener('click', handleDeleteSprintClick);
+        document.getElementById('sprintTableBody').addEventListener('click', handleDeleteSprintClick);
+
+        const gModal = document.getElementById('goalModal');
+        document.getElementById('editGoalBtn').addEventListener('click', () => {
+          document.getElementById('goalInput').value = monthGoal;
+          gModal.classList.remove('hidden');
+          gModal.classList.add('flex');
+        });
+
+        document.getElementById('cancelGoalBtn').addEventListener('click', () => {
+          gModal.classList.add('hidden');
+          gModal.classList.remove('flex');
+        });
+
+        document.getElementById('saveGoalBtn').addEventListener('click', () => {
+          const val = Number(document.getElementById('goalInput').value);
+          if (val >= 1000) {
+            monthGoal = val;
+            saveAppData();
+            renderTrainings();
+            showToast(t('toastGoalUpdated'));
+          }
+          gModal.classList.add('hidden');
+          gModal.classList.remove('flex');
+        });
+
+        document.getElementById('restoreDemoBtn').addEventListener('click', () => {
+          workouts = getDemoWorkouts();
+          sprints = getDemoSprints();
+          saveAppData();
+          renderTrainings();
+          renderSprints();
+          showToast(t('toastDemoRestored'));
+        });
+      }
+
+      function bootstrap() {
+        if (appInitialized) return;
+        appInitialized = true;
+
+        try {
+          const savedLang = localStorage.getItem(LANG_KEY);
+          if (savedLang === 'ru' || savedLang === 'en') currentLang = savedLang;
+        } catch (e) {}
+
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            workouts = Array.isArray(parsed.workouts) ? parsed.workouts : getInitialWorkouts();
+            sprints = Array.isArray(parsed.sprints) ? parsed.sprints : getInitialSprints();
+            monthGoal = Number(parsed.monthGoal) >= 1000 ? Number(parsed.monthGoal) : 50000;
+          } else {
+            workouts = getInitialWorkouts();
+            sprints = getInitialSprints();
+            monthGoal = 50000;
+          }
+        } catch (e) {
+          workouts = getInitialWorkouts();
+          sprints = getInitialSprints();
+          monthGoal = 50000;
+        }
+
+        bindEvents();
+        applyLanguage();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootstrap);
+      } else {
+        bootstrap();
+      }
+    })();
+  </script>
+</body>
+</html>
