@@ -56,6 +56,33 @@
       --text-muted: #98A0AA;
     }
 
+    /* SWIMTRACK user-selectable visual themes */
+    html[data-theme] body, html[data-theme] #appShell { background:var(--theme-bg) !important; color:var(--theme-text) !important; }
+    html[data-theme] header { background:var(--theme-bg) !important; border-color:var(--theme-border) !important; }
+    html[data-theme] .card { background:var(--theme-surface) !important; border-color:var(--theme-border) !important; color:var(--theme-text) !important; }
+    html[data-theme] .text-white { color:var(--theme-text) !important; }
+    html[data-theme] [class*="text-[#98A0AA]"], html[data-theme] [class*="text-[#6E7785]"], html[data-theme] [class*="text-[#5C6470]"] { color:var(--theme-muted) !important; }
+    html[data-theme] [class*="bg-[#0D0E10]"], html[data-theme] [class*="bg-[#15171A]"], html[data-theme] [class*="bg-[#1B1E22]"] { background-color:var(--theme-inset) !important; }
+    html[data-theme] [class*="border-[#24282E]"] { border-color:var(--theme-border) !important; }
+    html[data-theme] [class*="text-[#67D4E3]"] { color:var(--theme-accent) !important; }
+    html[data-theme] [class*="border-[#67D4E3]"] { border-color:var(--theme-accent) !important; }
+    html[data-theme] .btn-aqua { background:var(--theme-accent) !important; color:var(--theme-button-text) !important; }
+    html[data-theme] .tab-active, html[data-theme] .chip-selected { background:var(--theme-accent) !important; border-color:var(--theme-accent) !important; color:var(--theme-button-text) !important; }
+    html[data-theme] input, html[data-theme] select, html[data-theme] textarea { background-color:var(--theme-inset) !important; color:var(--theme-text) !important; border-color:var(--theme-border) !important; }
+    html[data-theme="sakura"] .card { box-shadow:0 5px 20px rgba(190,117,151,.07); }
+    html[data-theme="sakura"] #workoutsContainer .card, html[data-theme="sakura"] #sprintPbCards .card { position:relative; }
+    html[data-theme="sakura"] #workoutsContainer .card::after, html[data-theme="sakura"] #sprintPbCards .card::after { content:"❀"; position:absolute; right:12px; top:5px; font-size:25px; line-height:1; color:#e7a9c5; opacity:.34; pointer-events:none; }
+    html[data-theme="forest"] .card { box-shadow:0 5px 18px rgba(65,112,78,.06); }
+    html[data-theme="newyear"] .card { position:relative; }
+    html[data-theme="newyear"] .card::before { content:""; position:absolute; z-index:1; top:0; left:13px; right:13px; height:8px; border-top:1px solid rgba(227,197,117,.5); border-radius:50%; background:radial-gradient(circle,#f6d77b 0 2px,transparent 2.8px) 0 1px/28px 8px repeat-x; opacity:.8; pointer-events:none; }
+    html[data-theme="newyear"] .card { box-shadow:0 5px 20px rgba(0,0,0,.2), inset 0 1px rgba(255,255,255,.025); }
+    #appMenuModal .theme-choice { border:1px solid var(--theme-border); background:var(--theme-surface); color:var(--theme-text); border-radius:14px; padding:12px; text-align:left; }
+    #appMenuModal .theme-choice[aria-pressed="true"] { outline:2px solid var(--theme-accent); outline-offset:1px; }
+    #appMenuModal .theme-swatch { display:flex; gap:4px; margin-bottom:9px; }
+    #appMenuModal .theme-swatch span { display:block; width:19px; height:19px; border-radius:6px; border:1px solid rgba(128,128,128,.18); }
+    #appMenuModal .menu-action { border:1px solid var(--theme-border); background:var(--theme-inset); color:var(--theme-text); border-radius:12px; padding:11px 13px; width:100%; text-align:left; }
+    @media (prefers-reduced-motion:no-preference) { html[data-theme] .card, html[data-theme] button { transition:background-color .2s ease,border-color .2s ease,color .2s ease,box-shadow .2s ease; } }
+
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
@@ -210,7 +237,7 @@
     <header class="bg-[#0D0E10] border-b border-[#24282E]">
       <div class="max-w-4xl mx-auto px-3.5 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
         <!-- ST Monogram Icon + Two-tone SWIMTRACK title -->
-        <button type="button" id="backToSplashBtn" title="Splash screen" class="flex items-center gap-2 text-left cursor-pointer shrink-0">
+        <button type="button" id="brandMenuBtn" title="Открыть меню SWIMTRACK" aria-label="Меню SWIMTRACK" class="flex items-center gap-2 text-left cursor-pointer shrink-0">
           <img class="brand-icon-img w-8 h-8 sm:w-10 sm:h-10 rounded-xl border border-[#24282E] object-cover bg-[#0D0E10]" alt="SWIMTRACK" />
           <span class="font-logo text-xl sm:text-2xl font-bold tracking-wider uppercase leading-none">
             <span class="text-white">SWIM</span><span class="text-[#67D4E3]">TRACK</span>
@@ -233,7 +260,7 @@
             <button type="button" data-lang="ru" class="lang-btn tab-active text-[11px] sm:text-xs px-2 sm:px-2.5 py-1.5 rounded-lg transition cursor-pointer">RU</button>
             <button type="button" data-lang="en" class="lang-btn text-[11px] sm:text-xs text-[#98A0AA] hover:text-white px-2 sm:px-2.5 py-1.5 rounded-lg transition cursor-pointer">EN</button>
           </div>
-          <button type="button" id="accountBtn" class="text-[11px] sm:text-xs px-2.5 py-1.5 rounded-lg border border-[#67D4E3]/50 text-[#67D4E3] hover:bg-[#1B1E22] transition cursor-pointer whitespace-nowrap">Аккаунт</button>
+
         </div>
       </div>
     </header>
@@ -462,17 +489,35 @@
             <span class="underline underline-offset-2 text-white hover:text-[#67D4E3]">swimtrack@mail.ru</span>
           </button>
         </div>
-        <div class="mt-5 pt-5 border-t border-[#24282E] flex flex-col items-center gap-3">
-          <p class="text-sm font-bold text-white">Поделись SWIMTRACK</p>
-          <p class="text-xs text-[#98A0AA]">Отсканируй QR-код, чтобы открыть сайт</p>
-          <div class="rounded-2xl bg-white p-3 shadow-lg">
-            <img id="siteQrCode" src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&amp;format=png&amp;margin=8&amp;data=https%3A%2F%2Fswimtrack587.github.io%2Fswimtrack%2F" alt="QR-код для перехода на сайт SWIMTRACK" width="180" height="180" loading="lazy" class="block w-40 h-40 object-contain" />
-          </div>
-          <a href="https://swimtrack587.github.io/swimtrack/" class="text-xs text-[#67D4E3] underline underline-offset-2 break-all">swimtrack587.github.io/swimtrack</a>
-        </div>
+
       </footer>
 
     </main>
+  </div>
+
+  <!-- ==================== APP MENU: ACCOUNT / THEMES / QR ==================== -->
+  <div id="appMenuModal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="appMenuTitle">
+    <div class="card w-full max-w-md p-5 sm:p-6 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <div><p class="text-[10px] uppercase tracking-[.2em] text-[#98A0AA]">SWIMTRACK</p><h2 id="appMenuTitle" class="text-xl font-extrabold text-white mt-1">Меню приложения</h2></div>
+        <button type="button" id="closeAppMenuBtn" class="w-9 h-9 rounded-xl border border-[#24282E] text-[#98A0AA]" aria-label="Закрыть">✕</button>
+      </div>
+      <button type="button" id="openAccountFromMenuBtn" class="menu-action mb-5 flex items-center justify-between gap-3"><span><span class="block text-sm font-bold">Аккаунт</span><span class="block text-xs opacity-70 mt-1">Вход, регистрация и облачная синхронизация</span></span><span aria-hidden="true">↗</span></button>
+      <div class="flex items-center justify-between mb-3"><h3 class="font-bold text-sm">Оформление</h3><span class="text-[10px] uppercase tracking-wider opacity-60">5 тем</span></div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" class="theme-choice" data-theme-choice="base" aria-pressed="true"><div class="theme-swatch"><span style="background:#0D0E10"></span><span style="background:#15171A"></span><span style="background:#67D4E3"></span></div><span class="block text-sm font-bold">Базовая</span><span class="block text-[11px] opacity-65 mt-1">Фирменная SWIMTRACK</span></button>
+        <button type="button" class="theme-choice" data-theme-choice="carbon" aria-pressed="false"><div class="theme-swatch"><span style="background:#08090b"></span><span style="background:#17191d"></span><span style="background:#a5adb5"></span></div><span class="block text-sm font-bold">Карбон</span><span class="block text-[11px] opacity-65 mt-1">Тёмная и брутальная</span></button>
+        <button type="button" class="theme-choice" data-theme-choice="sakura" aria-pressed="false"><div class="theme-swatch"><span style="background:#fff7fa"></span><span style="background:#f8e8ef"></span><span style="background:#dc83aa"></span></div><span class="block text-sm font-bold">Сакура</span><span class="block text-[11px] opacity-65 mt-1">Нежная и цветочная</span></button>
+        <button type="button" class="theme-choice" data-theme-choice="forest" aria-pressed="false"><div class="theme-swatch"><span style="background:#f7faf6"></span><span style="background:#e8f0e6"></span><span style="background:#6f9b78"></span></div><span class="block text-sm font-bold">Лес</span><span class="block text-[11px] opacity-65 mt-1">Спокойная зелень</span></button>
+        <button type="button" class="theme-choice col-span-2" data-theme-choice="newyear" aria-pressed="false"><div class="theme-swatch"><span style="background:#071711"></span><span style="background:#163126"></span><span style="background:#e6c46e"></span><span style="background:#b94b4b"></span></div><span class="block text-sm font-bold">Новый год ✨</span><span class="block text-[11px] opacity-65 mt-1">Гирлянды, хвойные оттенки и праздничные огоньки</span></button>
+      </div>
+      <div class="mt-5 pt-4 border-t border-[#24282E] text-center">
+        <p class="text-sm font-bold">Поделись SWIMTRACK</p><p class="text-xs opacity-65 mt-1">Отсканируй QR-код, чтобы открыть приложение</p>
+        <div class="inline-block rounded-2xl bg-white p-2.5 mt-3"><img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&amp;format=png&amp;margin=8&amp;data=https%3A%2F%2Fswimtrack587.github.io%2Fswimtrack%2F" alt="QR-код SWIMTRACK" width="160" height="160" loading="lazy" class="block w-36 h-36 object-contain" /></div>
+        <a href="https://swimtrack587.github.io/swimtrack/" class="block text-xs text-[#67D4E3] underline underline-offset-2 mt-2">swimtrack587.github.io/swimtrack</a>
+      </div>
+      <button type="button" id="accountBtn" class="hidden" aria-hidden="true">Аккаунт</button>
+    </div>
   </div>
 
   <!-- ==================== MODAL: NEW WORKOUT ==================== -->
@@ -657,6 +702,7 @@
       const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_jCXGTvdnvn7XRiTPVjniQw_MpPP4L0p';
       const CLOUD_TABLE = 'user_data';
       let supabaseClient = null, currentUser = null, cloudSaveTimer = null, authSessionHandled = false;
+      let currentTheme = 'base';
 
       function generateBrandIconDataUrl() {
         const size = 512;
@@ -1034,6 +1080,42 @@
         return I18N[currentLang].startTypes[ruKey] || ruKey;
       }
 
+      const APP_THEMES = {
+        base: { bg:'#0D0E10', surface:'#15171A', inset:'#0D0E10', border:'#24282E', text:'#FFFFFF', muted:'#98A0AA', accent:'#67D4E3', buttonText:'#0D0E10' },
+        carbon: { bg:'#070809', surface:'#141619', inset:'#0b0d0f', border:'#292e33', text:'#f1f3f5', muted:'#929aa2', accent:'#aeb8c2', buttonText:'#101214' },
+        sakura: { bg:'#fff8fb', surface:'#ffffff', inset:'#fff1f6', border:'#f0dce6', text:'#493b44', muted:'#9b8490', accent:'#d982aa', buttonText:'#ffffff' },
+        forest: { bg:'#f7faf6', surface:'#ffffff', inset:'#edf4eb', border:'#dce8da', text:'#35463a', muted:'#819184', accent:'#719b78', buttonText:'#ffffff' },
+        newyear: { bg:'#07130e', surface:'#102219', inset:'#0b1912', border:'#294536', text:'#f5f0df', muted:'#a7b6a7', accent:'#e4c36e', buttonText:'#172217' }
+      };
+      function applyThemeCss(theme) {
+        const p = APP_THEMES[theme] || APP_THEMES.base;
+        const root = document.documentElement;
+        root.dataset.theme = theme;
+        Object.keys(p).forEach(function (key) { root.style.setProperty('--theme-' + (key === 'buttonText' ? 'button-text' : key), p[key]); });
+        document.querySelectorAll('[data-theme-choice]').forEach(function (button) {
+          const selected = button.dataset.themeChoice === theme;
+          button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+        });
+        if (typeof Chart !== 'undefined') { Chart.defaults.color = p.muted; }
+      }
+      function setAppTheme(theme, persist) {
+        currentTheme = APP_THEMES[theme] ? theme : 'base';
+        applyThemeCss(currentTheme);
+        if (persist !== false) {
+          try { localStorage.setItem('swimtrack_theme_v1', currentTheme); } catch (e) {}
+          if (typeof saveAppData === 'function') saveAppData();
+        }
+      }
+      function openAppMenu() {
+        applyThemeCss(currentTheme);
+        const modal = document.getElementById('appMenuModal');
+        modal.classList.remove('hidden'); modal.classList.add('flex');
+      }
+      function closeAppMenu() {
+        const modal = document.getElementById('appMenuModal');
+        modal.classList.add('hidden'); modal.classList.remove('flex');
+      }
+
       function daysAgoIso(days) {
         const d = new Date();
         d.setDate(d.getDate() - days);
@@ -1049,7 +1131,7 @@
       }
 
       function getAppDataSnapshot() {
-        return { workouts: Array.isArray(workouts) ? workouts : [], sprints: Array.isArray(sprints) ? sprints : [], monthGoal: Number(monthGoal) >= 1000 ? Number(monthGoal) : 50000 };
+        return { workouts: Array.isArray(workouts) ? workouts : [], sprints: Array.isArray(sprints) ? sprints : [], monthGoal: Number(monthGoal) >= 1000 ? Number(monthGoal) : 50000, theme: currentTheme };
       }
       function saveAppData() {
         const snapshot = getAppDataSnapshot();
@@ -1085,6 +1167,7 @@
         workouts = Array.isArray(snapshot && snapshot.workouts) ? snapshot.workouts : [];
         sprints = Array.isArray(snapshot && snapshot.sprints) ? snapshot.sprints : [];
         monthGoal = Number(snapshot && snapshot.monthGoal) >= 1000 ? Number(snapshot.monthGoal) : 50000;
+        setAppTheme(snapshot && snapshot.theme ? snapshot.theme : currentTheme, false);
         saveAppData(); renderTrainings(); renderSprints();
       }
       async function saveCloudSnapshot(snapshot) {
@@ -1108,6 +1191,7 @@
           workouts = guest && Array.isArray(guest.workouts) ? guest.workouts : [];
           sprints = guest && Array.isArray(guest.sprints) ? guest.sprints : [];
           monthGoal = guest && Number(guest.monthGoal) >= 1000 ? Number(guest.monthGoal) : 50000;
+          setAppTheme(guest && guest.theme ? guest.theme : currentTheme, false);
           renderTrainings(); renderSprints(); return;
         }
         const uid = currentUser.id, cacheKey = USER_CACHE_PREFIX + uid;
@@ -1704,7 +1788,11 @@
       }
 
       function bindEvents() {
-        document.getElementById('accountBtn').addEventListener('click', openAuthModal);
+        document.getElementById('brandMenuBtn').addEventListener('click', openAppMenu);
+        document.getElementById('openAccountFromMenuBtn').addEventListener('click', function () { closeAppMenu(); openAuthModal(); });
+        document.querySelectorAll('[data-theme-choice]').forEach(function (button) { button.addEventListener('click', function () { setAppTheme(button.dataset.themeChoice); }); });
+        document.getElementById('closeAppMenuBtn').addEventListener('click', closeAppMenu);
+        document.getElementById('appMenuModal').addEventListener('click', function (e) { if (e.target.id === 'appMenuModal') closeAppMenu(); });
         document.getElementById('closeAuthModalBtn').addEventListener('click', closeAuthModal);
         document.getElementById('authModal').addEventListener('click', function (e) { if (e.target.id === 'authModal') closeAuthModal(); });
         document.getElementById('emailSignInBtn').addEventListener('click', function () {
@@ -1739,7 +1827,7 @@
           }
         });
 
-        document.getElementById('backToSplashBtn').addEventListener('click', returnToSplash);
+
 
         const feedbackEmailBtn = document.getElementById('feedbackEmailBtn');
         if (feedbackEmailBtn) {
@@ -2007,6 +2095,12 @@
       function bootstrap() {
         if (appInitialized) return;
         appInitialized = true;
+
+        try {
+          const savedTheme = localStorage.getItem('swimtrack_theme_v1');
+          if (savedTheme) setAppTheme(savedTheme, false);
+          else applyThemeCss(currentTheme);
+        } catch (e) { applyThemeCss(currentTheme); }
 
         try {
           const savedLang = localStorage.getItem(LANG_KEY);
