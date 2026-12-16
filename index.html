@@ -61,7 +61,7 @@
     html[data-theme] header { background:var(--theme-bg) !important; border-color:var(--theme-border) !important; }
     html[data-theme] .card { background:var(--theme-surface) !important; border-color:var(--theme-border) !important; color:var(--theme-text) !important; }
     html[data-theme] .text-white { color:var(--theme-text) !important; }
-    html[data-theme] .text-\\[\\#98A0AA\\], html[data-theme] .text-\\[\\#6E7785\\], html[data-theme] .text-\\[\\#5C6470\\] { color:var(--theme-muted) !important; }
+    html[data-theme] [class*="text-[#98A0AA]"], html[data-theme] [class*="text-[#6E7785]"], html[data-theme] [class*="text-[#5C6470]"] { color:var(--theme-muted) !important; }
     html[data-theme] [class*="bg-[#0D0E10]"], html[data-theme] [class*="bg-[#15171A]"], html[data-theme] [class*="bg-[#1B1E22]"] { background-color:var(--theme-inset) !important; }
     html[data-theme] [class*="border-[#24282E]"] { border-color:var(--theme-border) !important; }
     html[data-theme] [class*="text-[#67D4E3]"] { color:var(--theme-accent) !important; }
@@ -2100,7 +2100,8 @@
         try {
           const savedTheme = localStorage.getItem('swimtrack_theme_v1');
           if (savedTheme) setAppTheme(savedTheme, false);
-        } catch (e) {}
+          else applyThemeCss(currentTheme);
+        } catch (e) { applyThemeCss(currentTheme); }
 
         try {
           const savedLang = localStorage.getItem(LANG_KEY);
