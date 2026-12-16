@@ -13,8 +13,9 @@
   <link id="appleTouchIcon" rel="apple-touch-icon" href="" />
   <link id="manifestLink" rel="manifest" href="" />
 
-  <!-- Tailwind CSS & Chart.js -->
+  <!-- Tailwind CSS, Chart.js & Supabase -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
   <!-- Oswald for brand mark + Inter for clean athletic UI -->
@@ -211,6 +212,7 @@
             <button type="button" data-lang="ru" class="lang-btn tab-active text-[11px] sm:text-xs px-2 sm:px-2.5 py-1.5 rounded-lg transition cursor-pointer">RU</button>
             <button type="button" data-lang="en" class="lang-btn text-[11px] sm:text-xs text-[#98A0AA] hover:text-white px-2 sm:px-2.5 py-1.5 rounded-lg transition cursor-pointer">EN</button>
           </div>
+          <button type="button" id="accountBtn" class="text-[11px] sm:text-xs px-2.5 py-1.5 rounded-lg border border-[#67D4E3]/50 text-[#67D4E3] hover:bg-[#1B1E22] transition cursor-pointer whitespace-nowrap">Аккаунт</button>
         </div>
       </div>
     </header>
@@ -557,6 +559,21 @@
     </div>
   </div>
 
+  <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="card w-full max-w-sm p-5 sm:p-6">
+      <div class="flex items-center justify-between mb-2"><h3 class="text-lg font-bold text-white">Аккаунт SWIMTRACK</h3><button type="button" id="closeAuthModalBtn" class="text-[#98A0AA] text-xl px-2">×</button></div>
+      <p class="text-xs text-[#98A0AA] mb-4">Войди, чтобы хранить тренировки в облаке и открывать их с любого устройства.</p>
+      <div id="authSignedOut">
+        <label class="block text-xs text-[#98A0AA] mb-1" for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" class="w-full bg-[#0D0E10] border border-[#24282E] rounded-xl px-3.5 py-3 text-sm text-white mb-3 focus:border-[#67D4E3] focus:outline-none" />
+        <label class="block text-xs text-[#98A0AA] mb-1" for="authPassword">Пароль</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Минимум 6 символов" class="w-full bg-[#0D0E10] border border-[#24282E] rounded-xl px-3.5 py-3 text-sm text-white mb-3 focus:border-[#67D4E3] focus:outline-none" />
+        <button type="button" id="emailSignInBtn" class="w-full btn-aqua py-3 text-sm mb-2">Войти по Email</button><button type="button" id="emailSignUpBtn" class="w-full py-3 text-sm rounded-xl border border-[#24282E] text-white mb-3">Создать аккаунт</button>
+        <div class="flex items-center gap-3 text-[10px] text-[#6E7785] mb-3"><span class="h-px bg-[#24282E] flex-1"></span>ИЛИ<span class="h-px bg-[#24282E] flex-1"></span></div><button type="button" id="googleSignInBtn" class="w-full py-3 text-sm rounded-xl border border-[#24282E] text-white">Продолжить с Google</button>
+      </div>
+      <div id="authSignedIn" class="hidden"><p class="text-xs text-[#98A0AA] mb-1">Вы вошли как</p><p id="authUserEmail" class="text-sm font-semibold text-white break-all mb-4"></p><p id="cloudSyncStatus" class="text-xs text-[#67D4E3] mb-4">Облачная синхронизация включена</p><button type="button" id="signOutBtn" class="w-full py-3 text-sm rounded-xl border border-[#24282E] text-white">Выйти из аккаунта</button></div>
+      <p id="authMessage" role="status" class="text-xs text-[#98A0AA] mt-3 min-h-4"></p><p class="text-[10px] text-[#6E7785] mt-3">Гостевой режим остаётся доступен. Локальные записи не удаляются при входе.</p>
+    </div>
+  </div>
+
   <!-- TOAST -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
     <div class="bg-[#1B1E22] border border-[#67D4E3] text-white px-4 py-2.5 rounded-xl text-sm font-medium">
@@ -568,6 +585,11 @@
     (function () {
       const STORAGE_KEY = 'swimtrack_app_data_v4';
       const LANG_KEY = 'swimtrack_lang_v3';
+      const USER_CACHE_PREFIX = 'swimtrack_user_cache_v1_';
+      const SUPABASE_URL = 'https://hylbripbblterrdtvstn.supabase.co';
+      const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_jCXGTvdnvn7XRiTPVjniQw_MpPP4L0p';
+      const CLOUD_TABLE = 'user_data';
+      let supabaseClient = null, currentUser = null, cloudSaveTimer = null, authSessionHandled = false;
 
       function generateBrandIconDataUrl() {
         const size = 512;
@@ -1024,10 +1046,114 @@
         return [];
       }
 
+      function getAppDataSnapshot() {
+        return { workouts: Array.isArray(workouts) ? workouts : [], sprints: Array.isArray(sprints) ? sprints : [], monthGoal: Number(monthGoal) >= 1000 ? Number(monthGoal) : 50000 };
+      }
       function saveAppData() {
+        const snapshot = getAppDataSnapshot();
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({ workouts, sprints, monthGoal }));
-        } catch (e) {}
+          if (currentUser) {
+            localStorage.setItem(USER_CACHE_PREFIX + currentUser.id, JSON.stringify(snapshot));
+            if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
+            cloudSaveTimer = setTimeout(function () { saveCloudSnapshot(snapshot); }, 450);
+          } else localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
+        } catch (e) { console.warn('SWIMTRACK local save failed:', e); }
+      }
+      function setAuthMessage(message, isError) {
+        const el = document.getElementById('authMessage'); if (!el) return;
+        el.textContent = message || ''; el.style.color = isError ? '#FCA5A5' : '#98A0AA';
+      }
+      function updateAccountUi() {
+        const button = document.getElementById('accountBtn'); if (!button) return;
+        const signedOut = document.getElementById('authSignedOut'), signedIn = document.getElementById('authSignedIn'), email = document.getElementById('authUserEmail');
+        if (currentUser) {
+          button.textContent = currentUser.email ? currentUser.email.split('@')[0] : 'Аккаунт';
+          signedOut.classList.add('hidden'); signedIn.classList.remove('hidden');
+          if (email) email.textContent = currentUser.email || 'Google account';
+        } else { button.textContent = 'Аккаунт'; signedOut.classList.remove('hidden'); signedIn.classList.add('hidden'); }
+      }
+      function openAuthModal() {
+        updateAccountUi(); setAuthMessage('');
+        const modal = document.getElementById('authModal'); modal.classList.remove('hidden'); modal.classList.add('flex');
+      }
+      function closeAuthModal() {
+        const modal = document.getElementById('authModal'); modal.classList.add('hidden'); modal.classList.remove('flex');
+      }
+      function applySnapshot(snapshot) {
+        workouts = Array.isArray(snapshot && snapshot.workouts) ? snapshot.workouts : [];
+        sprints = Array.isArray(snapshot && snapshot.sprints) ? snapshot.sprints : [];
+        monthGoal = Number(snapshot && snapshot.monthGoal) >= 1000 ? Number(snapshot.monthGoal) : 50000;
+        saveAppData(); renderTrainings(); renderSprints();
+      }
+      async function saveCloudSnapshot(snapshot) {
+        if (!supabaseClient || !currentUser) return;
+        const uid = currentUser.id;
+        const result = await supabaseClient.from(CLOUD_TABLE).upsert({ user_id: uid, payload: snapshot, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
+        const status = document.getElementById('cloudSyncStatus');
+        if (result.error) {
+          console.error('SWIMTRACK cloud save failed:', result.error);
+          if (status) status.textContent = 'Нет связи с облаком — локальная копия сохранена';
+        } else if (status && currentUser && currentUser.id === uid) status.textContent = 'Синхронизировано с облаком';
+      }
+      async function handleAuthSession(session) {
+        const nextUser = session && session.user ? session.user : null;
+        const prevId = currentUser ? currentUser.id : null, nextId = nextUser ? nextUser.id : null;
+        if (authSessionHandled && prevId === nextId) return;
+        if (cloudSaveTimer) { clearTimeout(cloudSaveTimer); cloudSaveTimer = null; }
+        authSessionHandled = true; currentUser = nextUser; updateAccountUi();
+        if (!currentUser) {
+          let guest = null; try { guest = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch (e) {}
+          workouts = guest && Array.isArray(guest.workouts) ? guest.workouts : [];
+          sprints = guest && Array.isArray(guest.sprints) ? guest.sprints : [];
+          monthGoal = guest && Number(guest.monthGoal) >= 1000 ? Number(guest.monthGoal) : 50000;
+          renderTrainings(); renderSprints(); return;
+        }
+        const uid = currentUser.id, cacheKey = USER_CACHE_PREFIX + uid;
+        const result = await supabaseClient.from(CLOUD_TABLE).select('payload').eq('user_id', uid).maybeSingle();
+        if (result.error) {
+          console.error('SWIMTRACK cloud load failed:', result.error);
+          let cache = null; try { cache = JSON.parse(localStorage.getItem(cacheKey) || 'null'); } catch (e) {}
+          if (cache) applySnapshot(cache);
+          setAuthMessage('Не удалось загрузить облако. Локальная копия сохранена.', true); return;
+        }
+        if (result.data && result.data.payload) { applySnapshot(result.data.payload); return; }
+        let cache = null, guest = null;
+        try { cache = JSON.parse(localStorage.getItem(cacheKey) || 'null'); } catch (e) {}
+        try { guest = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch (e) {}
+        const hasRows = x => x && ((Array.isArray(x.workouts) && x.workouts.length) || (Array.isArray(x.sprints) && x.sprints.length));
+        if (hasRows(cache)) { applySnapshot(cache); await saveCloudSnapshot(getAppDataSnapshot()); }
+        else if (hasRows(guest)) {
+          const yes = window.confirm('В облачном аккаунте пока нет записей. Перенести локальные данные этого устройства? Тренировок: ' + guest.workouts.length + ', спринтов: ' + guest.sprints.length + '.');
+          if (yes) { applySnapshot(guest); await saveCloudSnapshot(getAppDataSnapshot()); }
+          else { applySnapshot({ workouts: [], sprints: [], monthGoal: 50000 }); await saveCloudSnapshot(getAppDataSnapshot()); }
+        } else { applySnapshot({ workouts: [], sprints: [], monthGoal: 50000 }); await saveCloudSnapshot(getAppDataSnapshot()); }
+      }
+      function initSupabase() {
+        if (!window.supabase || !window.supabase.createClient) { setAuthMessage('Не удалось загрузить модуль облачной авторизации. Проверь интернет.', true); return; }
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+        supabaseClient.auth.onAuthStateChange(function (_event, session) {
+          setTimeout(function () { handleAuthSession(session).catch(function (e) { console.error(e); setAuthMessage('Ошибка синхронизации аккаунта.', true); }); }, 0);
+        });
+      }
+      async function signInWithEmail() {
+        const email = document.getElementById('authEmail').value.trim(), password = document.getElementById('authPassword').value;
+        if (!email || !password) return setAuthMessage('Укажи email и пароль.', true);
+        const { error } = await supabaseClient.auth.signInWithPassword({ email: email, password: password });
+        if (error) setAuthMessage(error.message, true); else setAuthMessage('Вход выполнен. Загружаем данные…');
+      }
+      async function signUpWithEmail() {
+        const email = document.getElementById('authEmail').value.trim(), password = document.getElementById('authPassword').value;
+        if (!email || !password) return setAuthMessage('Укажи email и пароль.', true);
+        if (password.length < 6) return setAuthMessage('Пароль должен содержать минимум 6 символов.', true);
+        const { data, error } = await supabaseClient.auth.signUp({ email: email, password: password });
+        if (error) setAuthMessage(error.message, true);
+        else if (data && data.session) setAuthMessage('Аккаунт создан. Загружаем данные…');
+        else setAuthMessage('Аккаунт создан. Проверь почту и подтверди адрес, затем войди.');
+      }
+      async function signInWithGoogle() {
+        const redirectTo = window.location.origin + window.location.pathname;
+        const { error } = await supabaseClient.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: redirectTo } });
+        if (error) setAuthMessage(error.message, true);
       }
 
       function enterMainApp() {
@@ -1577,6 +1703,26 @@
       }
 
       function bindEvents() {
+        document.getElementById('accountBtn').addEventListener('click', openAuthModal);
+        document.getElementById('closeAuthModalBtn').addEventListener('click', closeAuthModal);
+        document.getElementById('authModal').addEventListener('click', function (e) { if (e.target.id === 'authModal') closeAuthModal(); });
+        document.getElementById('emailSignInBtn').addEventListener('click', function () {
+          if (!supabaseClient) return setAuthMessage('Облачный модуль ещё не загружен.', true);
+          signInWithEmail().catch(function (e) { setAuthMessage(e.message, true); });
+        });
+        document.getElementById('emailSignUpBtn').addEventListener('click', function () {
+          if (!supabaseClient) return setAuthMessage('Облачный модуль ещё не загружен.', true);
+          signUpWithEmail().catch(function (e) { setAuthMessage(e.message, true); });
+        });
+        document.getElementById('googleSignInBtn').addEventListener('click', function () {
+          if (!supabaseClient) return setAuthMessage('Облачный модуль ещё не загружен.', true);
+          signInWithGoogle().catch(function (e) { setAuthMessage(e.message, true); });
+        });
+        document.getElementById('signOutBtn').addEventListener('click', async function () {
+          if (!supabaseClient) return;
+          const { error } = await supabaseClient.auth.signOut();
+          if (error) setAuthMessage(error.message, true); else closeAuthModal();
+        });
         const splashEl = document.getElementById('splashScreen');
         splashEl.addEventListener('click', (e) => {
           if (e.target.closest('#splashLangSwitch')) return;
@@ -1883,6 +2029,8 @@
         }
 
         bindEvents();
+        initSupabase();
+        updateAccountUi();
         applyLanguage();
       }
 
