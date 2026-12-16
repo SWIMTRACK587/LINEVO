@@ -1191,7 +1191,7 @@
           workouts = guest && Array.isArray(guest.workouts) ? guest.workouts : [];
           sprints = guest && Array.isArray(guest.sprints) ? guest.sprints : [];
           monthGoal = guest && Number(guest.monthGoal) >= 1000 ? Number(guest.monthGoal) : 50000;
-          setAppTheme(guest && guest.theme, false);
+          setAppTheme(guest && guest.theme ? guest.theme : currentTheme, false);
           renderTrainings(); renderSprints(); return;
         }
         const uid = currentUser.id, cacheKey = USER_CACHE_PREFIX + uid;
