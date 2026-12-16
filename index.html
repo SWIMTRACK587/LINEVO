@@ -1168,7 +1168,7 @@
         workouts = Array.isArray(snapshot && snapshot.workouts) ? snapshot.workouts : [];
         sprints = Array.isArray(snapshot && snapshot.sprints) ? snapshot.sprints : [];
         monthGoal = Number(snapshot && snapshot.monthGoal) >= 1000 ? Number(snapshot.monthGoal) : 50000;
-        setAppTheme(snapshot && snapshot.theme, false);
+        setAppTheme(snapshot && snapshot.theme ? snapshot.theme : currentTheme, false);
         saveAppData(); renderTrainings(); renderSprints();
       }
       async function saveCloudSnapshot(snapshot) {
