@@ -82,6 +82,79 @@
     #appMenuModal .theme-swatch span { display:block; width:19px; height:19px; border-radius:6px; border:1px solid rgba(128,128,128,.18); }
     #appMenuModal .menu-action { border:1px solid var(--theme-border); background:var(--theme-inset); color:var(--theme-text); border-radius:12px; padding:11px 13px; width:100%; text-align:left; }
     @media (prefers-reduced-motion:no-preference) { html[data-theme] .card, html[data-theme] button { transition:background-color .2s ease,border-color .2s ease,color .2s ease,box-shadow .2s ease; } }
+    /* Theme-specific atmosphere, texture and accent overrides */
+    html[data-theme] body { background:var(--theme-bg) !important; }
+    html[data-theme] #appShell { position:relative; z-index:1; background:transparent !important; isolation:isolate; }
+    html[data-theme] #appShell header { background:color-mix(in srgb,var(--theme-bg) 88%,transparent) !important; backdrop-filter:blur(14px); }
+    html[data-theme] body::before { content:""; position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.72; background-repeat:repeat; }
+    html[data-theme] body::after { content:""; position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.7; background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--theme-accent) 7%,transparent),transparent 58%); }
+    html[data-theme] #splashScreen { z-index:1; }
+    html[data-theme] [class*="text-[#67D4E3]"], html[data-theme] [class*="text-[#7FE0ED]"] { color:var(--theme-accent) !important; }
+    html[data-theme] [class*="bg-[#67D4E3]"], html[data-theme] [class*="bg-[#7FE0ED]"] { background-color:var(--theme-accent) !important; }
+    html[data-theme] [class*="border-[#67D4E3]"] { border-color:var(--theme-accent) !important; }
+    html[data-theme] [class*="hover:text-[#67D4E3]"]:hover { color:var(--theme-accent) !important; }
+    html[data-theme] .btn-aqua, html[data-theme] .chip-selected, html[data-theme] .tab-active { background:var(--theme-accent) !important; border-color:var(--theme-accent) !important; color:var(--theme-button-text) !important; }
+    html[data-theme] .btn-aqua:hover { filter:brightness(1.08); }
+    html[data-theme] .nav-tab:not(.tab-active) { color:var(--theme-muted) !important; }
+    html[data-theme] .card { box-shadow:0 10px 28px rgba(0,0,0,.045); }
+    html[data-theme="base"] body::before { opacity:0; }
+    html[data-theme="carbon"] {
+      --theme-bg:#030405; --theme-surface:#0b0d0f; --theme-inset:#060708; --theme-border:#25292d;
+      --theme-text:#e5e7e9; --theme-muted:#777f87; --theme-accent:#aeb5bc; --theme-button-text:#080a0c;
+    }
+    html[data-theme="carbon"] body::before {
+      opacity:.34;
+      background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.075) 0 1px,transparent 1px 5px),repeating-linear-gradient(-45deg,rgba(255,255,255,.045) 0 1px,transparent 1px 5px),linear-gradient(135deg,transparent 25%,rgba(255,255,255,.025) 25.5%,transparent 26%);
+      background-size:10px 10px,10px 10px,100% 100%;
+    }
+    html[data-theme="carbon"] body::after { opacity:1; background:radial-gradient(ellipse at 50% -10%,rgba(150,160,170,.11),transparent 55%),linear-gradient(180deg,rgba(0,0,0,.18),transparent 45%,rgba(0,0,0,.28)); }
+    html[data-theme="carbon"] .card { border-color:#252a2e !important; box-shadow:inset 0 1px rgba(255,255,255,.035),0 12px 32px rgba(0,0,0,.28) !important; }
+    html[data-theme="carbon"] #appShell header { border-bottom-color:#30363b !important; }
+    html[data-theme="carbon"] .btn-aqua { background:linear-gradient(145deg,#c1c7cc,#858e96) !important; }
+    html[data-theme="sakura"] {
+      --theme-bg:#fff8fb; --theme-surface:#fffdfd; --theme-inset:#fff0f5; --theme-border:#f0dce5;
+      --theme-text:#493b43; --theme-muted:#a08793; --theme-accent:#d77fa6; --theme-button-text:#fff;
+    }
+    html[data-theme="sakura"] body::before {
+      opacity:.78;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='190' height='180' viewBox='0 0 190 180'%3E%3Cg fill='none' stroke='%23d982aa' stroke-opacity='.22' stroke-width='1.5'%3E%3Cpath d='M48 38 C24 16 22 2 38 7 C52 11 54 24 48 38 C57 13 71 8 73 21 C75 33 60 39 48 38 C75 33 88 41 78 51 C68 61 54 49 48 38 C56 65 45 78 35 67 C25 57 37 44 48 38 C22 45 9 35 19 25 C29 15 43 29 48 38Z'/%3E%3Ccircle cx='48' cy='38' r='3' fill='%23d982aa' fill-opacity='.3' stroke='none'/%3E%3Cpath d='M145 125 C127 107 127 96 139 99 C150 102 151 113 145 125 C154 105 165 102 166 112 C167 122 156 127 145 125 C165 122 176 130 168 138 C160 146 150 136 145 125 C151 145 142 155 134 147 C126 139 137 129 145 125 C126 130 116 122 124 114 C132 106 142 118 145 125Z'/%3E%3Ccircle cx='145' cy='125' r='2.5' fill='%23d982aa' fill-opacity='.3' stroke='none'/%3E%3C/g%3E%3Cpath d='M8 145q18-10 27-27m-20 8q-8-12-5-20m14 7q13-8 20-5' fill='none' stroke='%23c78da5' stroke-opacity='.17' stroke-width='1.4'/%3E%3C/svg%3E");
+      background-size:190px 180px;
+    }
+    html[data-theme="sakura"] body::after { background:radial-gradient(ellipse at 15% 12%,rgba(238,178,202,.18),transparent 38%),radial-gradient(ellipse at 90% 78%,rgba(238,178,202,.13),transparent 40%); }
+    html[data-theme="sakura"] .card { box-shadow:0 8px 24px rgba(190,117,151,.09),inset 0 1px rgba(255,255,255,.8) !important; }
+    html[data-theme="sakura"] #workoutsContainer .card::after, html[data-theme="sakura"] #sprintPbCards .card::after { font-size:19px; right:10px; top:7px; opacity:.48; }
+    html[data-theme="forest"] {
+      --theme-bg:#f5f8f3; --theme-surface:#fcfdfb; --theme-inset:#edf3ea; --theme-border:#dce7d9;
+      --theme-text:#35483a; --theme-muted:#849486; --theme-accent:#6e9273; --theme-button-text:#fff;
+    }
+    html[data-theme="forest"] body::before {
+      opacity:.6;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='200' viewBox='0 0 220 200'%3E%3Cg fill='none' stroke='%237b9b7d' stroke-opacity='.18' stroke-width='1.5'%3E%3Cpath d='M28 148 C29 112 56 81 91 70 C89 107 68 139 28 148Z M28 148Q60 119 83 86'/%3E%3Cpath d='M168 43 C174 15 198 7 211 9 C207 35 190 51 168 43Z M169 43Q188 25 204 15'/%3E%3Cpath d='M132 177 C131 151 148 132 173 125 C170 151 155 170 132 177Z M132 177Q151 153 166 135'/%3E%3C/g%3E%3C/svg%3E");
+      background-size:220px 200px;
+    }
+    html[data-theme="forest"] body::after { background:radial-gradient(ellipse at 10% 0%,rgba(117,157,120,.12),transparent 48%),radial-gradient(ellipse at 90% 100%,rgba(117,157,120,.1),transparent 42%); }
+    html[data-theme="forest"] .card { box-shadow:0 8px 24px rgba(67,100,70,.07),inset 0 1px rgba(255,255,255,.9) !important; }
+    html[data-theme="newyear"] {
+      --theme-bg:#06130d; --theme-surface:#102219; --theme-inset:#091a11; --theme-border:#294b38;
+      --theme-text:#f4f0e2; --theme-muted:#a5b8a8; --theme-accent:#e5c46e; --theme-button-text:#1a261b;
+    }
+    html[data-theme="newyear"] body::before {
+      opacity:.68;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='220' viewBox='0 0 240 220'%3E%3Cg fill='none' stroke='%237ea98a' stroke-opacity='.3' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M8 28Q53 44 83 12 M26 34l-8-13m20 19-1-17m16 20 7-14m5 17 14-9 M145 170q36-29 82-13m-66 3-3-15m20 8 5-15m12 13 11-11m-2 17 17-5'/%3E%3C/g%3E%3Cg fill='none' stroke-width='1.5'%3E%3Cpath d='M104 0v34m0 0v12' stroke='%23d9c078' stroke-opacity='.5'/%3E%3Ccircle cx='104' cy='62' r='12' fill='%23a94443' fill-opacity='.28' stroke='%23d8a36c' stroke-opacity='.7'/%3E%3Cpath d='M100 49q4-6 8 0' stroke='%23e3c36f'/%3E%3Cpath d='M205 78v17' stroke='%23d9c078' stroke-opacity='.5'/%3E%3Ccircle cx='205' cy='109' r='9' fill='%23d9c078' fill-opacity='.22' stroke='%23e8d18c' stroke-opacity='.7'/%3E%3Cpath d='M201 100q4-5 8 0' stroke='%23e8d18c'/%3E%3Cpath d='M34 144v16' stroke='%23d9c078' stroke-opacity='.5'/%3E%3Ccircle cx='34' cy='176' r='10' fill='%23a94443' fill-opacity='.22' stroke='%23d8a36c' stroke-opacity='.7'/%3E%3Cpath d='M30 166q4-5 8 0' stroke='%23e3c36f'/%3E%3C/g%3E%3C/svg%3E");
+      background-size:240px 220px;
+    }
+    html[data-theme="newyear"] body::after { background:radial-gradient(ellipse at 50% 0%,rgba(224,190,103,.12),transparent 48%),radial-gradient(ellipse at 100% 100%,rgba(143,43,43,.12),transparent 40%); }
+    html[data-theme="newyear"] .card { box-shadow:0 10px 26px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.035) !important; }
+    html[data-theme="newyear"] .card::before { left:15px; right:15px; height:10px; background:radial-gradient(circle,#f5d477 0 2px,transparent 3px) 0 1px/30px 9px repeat-x; }
+    html[data-theme="newyear"] #workoutsContainer .card::after, html[data-theme="newyear"] #sprintPbCards .card::after { content:"✦"; position:absolute; right:12px; bottom:9px; color:#d9bd77; opacity:.45; font-size:14px; pointer-events:none; }
+    #appMenuModal .theme-choice { padding:9px 10px; border-radius:12px; }
+    #appMenuModal .theme-swatch { gap:3px; margin-bottom:6px; }
+    #appMenuModal .theme-swatch span { width:13px; height:13px; border-radius:4px; }
+    #appMenuModal .theme-heading { display:flex; align-items:center; gap:7px; }
+    #appMenuModal .theme-icon { width:15px; height:15px; flex:0 0 15px; display:inline-flex; align-items:center; justify-content:center; font-size:13px; line-height:1; opacity:.9; color:var(--theme-accent); }
+    html[data-theme="carbon"] #appShell .card { border-radius:10px !important; }
+    html[data-theme="carbon"] #appShell h2, html[data-theme="carbon"] #appShell h3 { letter-spacing:.045em; }
+    html[data-theme="carbon"] #appShell .btn-aqua { border-radius:7px; text-transform:uppercase; letter-spacing:.06em; }
 
     * {
       box-sizing: border-box;
@@ -505,11 +578,11 @@
       <button type="button" id="openAccountFromMenuBtn" class="menu-action mb-5 flex items-center justify-between gap-3"><span><span class="block text-sm font-bold">Аккаунт</span><span class="block text-xs opacity-70 mt-1">Вход, регистрация и облачная синхронизация</span></span><span aria-hidden="true">↗</span></button>
       <div class="flex items-center justify-between mb-3"><h3 class="font-bold text-sm">Оформление</h3><span class="text-[10px] uppercase tracking-wider opacity-60">5 тем</span></div>
       <div class="grid grid-cols-2 gap-2.5">
-        <button type="button" class="theme-choice" data-theme-choice="base" aria-pressed="true"><div class="theme-swatch"><span style="background:#0D0E10"></span><span style="background:#15171A"></span><span style="background:#67D4E3"></span></div><span class="block text-sm font-bold">Базовая</span><span class="block text-[11px] opacity-65 mt-1">Фирменная SWIMTRACK</span></button>
-        <button type="button" class="theme-choice" data-theme-choice="carbon" aria-pressed="false"><div class="theme-swatch"><span style="background:#08090b"></span><span style="background:#17191d"></span><span style="background:#a5adb5"></span></div><span class="block text-sm font-bold">Карбон</span><span class="block text-[11px] opacity-65 mt-1">Тёмная и брутальная</span></button>
-        <button type="button" class="theme-choice" data-theme-choice="sakura" aria-pressed="false"><div class="theme-swatch"><span style="background:#fff7fa"></span><span style="background:#f8e8ef"></span><span style="background:#dc83aa"></span></div><span class="block text-sm font-bold">Сакура</span><span class="block text-[11px] opacity-65 mt-1">Нежная и цветочная</span></button>
-        <button type="button" class="theme-choice" data-theme-choice="forest" aria-pressed="false"><div class="theme-swatch"><span style="background:#f7faf6"></span><span style="background:#e8f0e6"></span><span style="background:#6f9b78"></span></div><span class="block text-sm font-bold">Лес</span><span class="block text-[11px] opacity-65 mt-1">Спокойная зелень</span></button>
-        <button type="button" class="theme-choice col-span-2" data-theme-choice="newyear" aria-pressed="false"><div class="theme-swatch"><span style="background:#071711"></span><span style="background:#163126"></span><span style="background:#e6c46e"></span><span style="background:#b94b4b"></span></div><span class="block text-sm font-bold">Новый год ✨</span><span class="block text-[11px] opacity-65 mt-1">Гирлянды, хвойные оттенки и праздничные огоньки</span></button>
+        <button type="button" class="theme-choice" data-theme-choice="base" aria-pressed="true"><div class="theme-swatch"><span style="background:#0D0E10"></span><span style="background:#15171A"></span><span style="background:#67D4E3"></span></div><span class="theme-heading"><span class="theme-icon" aria-hidden="true">◉</span><span class="text-sm font-bold">Базовая</span></span><span class="block text-[11px] opacity-65 mt-1">Фирменная SWIMTRACK</span></button>
+        <button type="button" class="theme-choice" data-theme-choice="carbon" aria-pressed="false"><div class="theme-swatch"><span style="background:#030405"></span><span style="background:#0b0d0f"></span><span style="background:#aeb5bc"></span></div><span class="theme-heading"><span class="theme-icon" aria-hidden="true">▧</span><span class="text-sm font-bold">Карбон</span></span><span class="block text-[11px] opacity-65 mt-1">Тёмная и брутальная</span></button>
+        <button type="button" class="theme-choice" data-theme-choice="sakura" aria-pressed="false"><div class="theme-swatch"><span style="background:#fff8fb"></span><span style="background:#fff0f5"></span><span style="background:#d77fa6"></span></div><span class="theme-heading"><span class="theme-icon" aria-hidden="true">❀</span><span class="text-sm font-bold">Сакура</span></span><span class="block text-[11px] opacity-65 mt-1">Нежная и цветочная</span></button>
+        <button type="button" class="theme-choice" data-theme-choice="forest" aria-pressed="false"><div class="theme-swatch"><span style="background:#f5f8f3"></span><span style="background:#edf3ea"></span><span style="background:#6e9273"></span></div><span class="theme-heading"><span class="theme-icon" aria-hidden="true">❧</span><span class="text-sm font-bold">Лес</span></span><span class="block text-[11px] opacity-65 mt-1">Спокойная зелень</span></button>
+        <button type="button" class="theme-choice col-span-2" data-theme-choice="newyear" aria-pressed="false"><div class="theme-swatch"><span style="background:#06130d"></span><span style="background:#102219"></span><span style="background:#e5c46e"></span><span style="background:#b94b4b"></span></div><span class="theme-heading"><span class="theme-icon" aria-hidden="true">✦</span><span class="text-sm font-bold">Новый год</span></span><span class="block text-[11px] opacity-65 mt-1">Гирлянды, хвойные оттенки и праздничные огоньки</span></button>
       </div>
       <div class="mt-5 pt-4 border-t border-[#24282E] text-center">
         <p class="text-sm font-bold">Поделись SWIMTRACK</p><p class="text-xs opacity-65 mt-1">Отсканируй QR-код, чтобы открыть приложение</p>
@@ -1082,10 +1155,10 @@
 
       const APP_THEMES = {
         base: { bg:'#0D0E10', surface:'#15171A', inset:'#0D0E10', border:'#24282E', text:'#FFFFFF', muted:'#98A0AA', accent:'#67D4E3', buttonText:'#0D0E10' },
-        carbon: { bg:'#070809', surface:'#141619', inset:'#0b0d0f', border:'#292e33', text:'#f1f3f5', muted:'#929aa2', accent:'#aeb8c2', buttonText:'#101214' },
-        sakura: { bg:'#fff8fb', surface:'#ffffff', inset:'#fff1f6', border:'#f0dce6', text:'#493b44', muted:'#9b8490', accent:'#d982aa', buttonText:'#ffffff' },
-        forest: { bg:'#f7faf6', surface:'#ffffff', inset:'#edf4eb', border:'#dce8da', text:'#35463a', muted:'#819184', accent:'#719b78', buttonText:'#ffffff' },
-        newyear: { bg:'#07130e', surface:'#102219', inset:'#0b1912', border:'#294536', text:'#f5f0df', muted:'#a7b6a7', accent:'#e4c36e', buttonText:'#172217' }
+        carbon: { bg:'#030405', surface:'#0b0d0f', inset:'#060708', border:'#25292d', text:'#e5e7e9', muted:'#777f87', accent:'#aeb5bc', buttonText:'#080a0c' },
+        sakura: { bg:'#fff8fb', surface:'#fffdfd', inset:'#fff0f5', border:'#f0dce5', text:'#493b43', muted:'#a08793', accent:'#d77fa6', buttonText:'#ffffff' },
+        forest: { bg:'#f5f8f3', surface:'#fcfdfb', inset:'#edf3ea', border:'#dce7d9', text:'#35483a', muted:'#849486', accent:'#6e9273', buttonText:'#ffffff' },
+        newyear: { bg:'#06130d', surface:'#102219', inset:'#091a11', border:'#294b38', text:'#f4f0e2', muted:'#a5b8a8', accent:'#e5c46e', buttonText:'#1a261b' }
       };
       function applyThemeCss(theme) {
         const p = APP_THEMES[theme] || APP_THEMES.base;
@@ -1096,7 +1169,25 @@
           const selected = button.dataset.themeChoice === theme;
           button.setAttribute('aria-pressed', selected ? 'true' : 'false');
         });
-        if (typeof Chart !== 'undefined') { Chart.defaults.color = p.muted; }
+        if (typeof Chart !== 'undefined') {
+          Chart.defaults.color = p.muted;
+          if (typeof volumeChartInstance !== 'undefined' && volumeChartInstance) {
+            const accent = p.accent;
+            volumeChartInstance.data.datasets.forEach(function (dataset, index) {
+              if (index === 0) dataset.backgroundColor = (dataset.data || []).map(function (_, i, arr) { return i === arr.length - 1 ? accent : (theme === 'base' ? '#233B43' : accent + '55'); });
+              if (index === 1) { dataset.pointBackgroundColor = accent; dataset.borderColor = p.text; }
+            });
+            volumeChartInstance.options.plugins.legend.labels.color = p.muted;
+            volumeChartInstance.update('none');
+          }
+          if (typeof sprintTrendChartInstance !== 'undefined' && sprintTrendChartInstance) {
+            const dataset = sprintTrendChartInstance.data.datasets[0];
+            dataset.borderColor = p.accent; dataset.pointBackgroundColor = p.accent; dataset.backgroundColor = p.accent + '20';
+            sprintTrendChartInstance.options.scales.x.ticks.color = p.muted;
+            sprintTrendChartInstance.options.scales.y.ticks.color = p.muted;
+            sprintTrendChartInstance.update('none');
+          }
+        }
       }
       function setAppTheme(theme, persist) {
         currentTheme = APP_THEMES[theme] ? theme : 'base';
@@ -1709,7 +1800,7 @@
         if (sprintTrendChartInstance) sprintTrendChartInstance.destroy();
         sprintTrendChartInstance = new Chart(canvas, {
           type:'line',
-          data:{labels:rows.map(x => formatDate(x.date)),datasets:[{label:'Время, сек',data:rows.map(x => x.timeMs/100),borderColor:'#67D4E3',backgroundColor:'rgba(103,212,227,.12)',fill:true,tension:.28,pointRadius:4,pointBackgroundColor:'#67D4E3'}]},
+          data:{labels:rows.map(x => formatDate(x.date)),datasets:[{label:'Время, сек',data:rows.map(x => x.timeMs/100),borderColor:(APP_THEMES[currentTheme]||APP_THEMES.base).accent,backgroundColor:(APP_THEMES[currentTheme]||APP_THEMES.base).accent+'20',fill:true,tension:.28,pointRadius:4,pointBackgroundColor:(APP_THEMES[currentTheme]||APP_THEMES.base).accent}]},
           options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#98A0AA'},grid:{color:'rgba(36,40,46,.45)'}},y:{reverse:true,ticks:{color:'#98A0AA',callback:v=>Number(v).toFixed(2)+' с'},grid:{color:'rgba(36,40,46,.45)'}}}}
         });
       }
