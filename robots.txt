@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://swimtrack587.github.io/swimtrack/sitemap.xml
