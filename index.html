@@ -34,8 +34,6 @@
   <link id="appleTouchIcon" rel="apple-touch-icon" href="" />
   <link id="manifestLink" rel="manifest" href="" />
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-
   <!-- Tailwind CSS, Chart.js & Supabase -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -468,7 +466,7 @@
           <p class="text-sm font-bold text-white">Поделись SWIMTRACK</p>
           <p class="text-xs text-[#98A0AA]">Отсканируй QR-код, чтобы открыть сайт</p>
           <div class="rounded-2xl bg-white p-3 shadow-lg">
-            <div id="siteQrCode" role="img" aria-label="QR-код для перехода на сайт SWIMTRACK" class="w-40 h-40"></div>
+            <img id="siteQrCode" src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&amp;format=png&amp;margin=8&amp;data=https%3A%2F%2Fswimtrack587.github.io%2Fswimtrack%2F" alt="QR-код для перехода на сайт SWIMTRACK" width="180" height="180" loading="lazy" class="block w-40 h-40 object-contain" />
           </div>
           <a href="https://swimtrack587.github.io/swimtrack/" class="text-xs text-[#67D4E3] underline underline-offset-2 break-all">swimtrack587.github.io/swimtrack</a>
         </div>
@@ -2006,25 +2004,6 @@
 
       }
 
-      function renderSiteQrCode() {
-        const qrTarget = document.getElementById('siteQrCode');
-        if (!qrTarget || qrTarget.dataset.ready === 'true') return;
-        if (typeof QRCode === 'undefined') {
-          qrTarget.textContent = 'QR-код временно недоступен';
-          qrTarget.className = 'w-40 h-40 flex items-center justify-center text-center text-xs text-black';
-          return;
-        }
-        new QRCode(qrTarget, {
-          text: 'https://swimtrack587.github.io/swimtrack/',
-          width: 160,
-          height: 160,
-          colorDark: '#0D0E10',
-          colorLight: '#FFFFFF',
-          correctLevel: QRCode.CorrectLevel.H
-        });
-        qrTarget.dataset.ready = 'true';
-      }
-
       function bootstrap() {
         if (appInitialized) return;
         appInitialized = true;
@@ -2053,7 +2032,6 @@
         }
 
         bindEvents();
-        renderSiteQrCode();
         initSupabase();
         updateAccountUi();
         applyLanguage();
