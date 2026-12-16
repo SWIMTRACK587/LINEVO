@@ -372,10 +372,12 @@
             <h2 class="text-base sm:text-lg font-bold text-white">Нормативы спортивных разрядов</h2>
             <p class="text-xs text-[#98A0AA] mt-1">ЕВСК 2026–2029 · ориентир по времени для выбранной дисциплины</p>
           </div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
             <div><label data-i18n="normPoolLabel" class="block text-[11px] text-[#98A0AA] mb-1">Бассейн</label><select id="sprintNormPool" class="w-full bg-[#0D0E10] border border-[#24282E] rounded-lg px-2.5 py-2 text-xs text-white"><option value="25">25 м</option><option value="50">50 м</option></select></div>
             <div><label data-i18n="normSexLabel" class="block text-[11px] text-[#98A0AA] mb-1">Пол</label><select id="sprintNormSex" class="w-full bg-[#0D0E10] border border-[#24282E] rounded-lg px-2.5 py-2 text-xs text-white"><option value="М">Мужчины</option><option value="Ж">Женщины</option></select></div>
             <div><label data-i18n="normRankLabel" class="block text-[11px] text-[#98A0AA] mb-1">Разряд</label><select id="sprintNormRank" class="w-full bg-[#0D0E10] border border-[#24282E] rounded-lg px-2.5 py-2 text-xs text-white"><option>III</option><option>II</option><option>I</option><option>КМС</option><option>МС</option><option>МСМК</option><option>I юношеский</option><option>II юношеский</option><option>III юношеский</option></select></div>
+            <div><label data-i18n="normStyleLabel" class="block text-[11px] text-[#98A0AA] mb-1">Стиль</label><select id="sprintNormStyle" class="w-full bg-[#0D0E10] border border-[#24282E] rounded-lg px-2.5 py-2 text-xs text-white"></select></div>
+            <div><label data-i18n="normDistanceLabel" class="block text-[11px] text-[#98A0AA] mb-1">Дистанция</label><select id="sprintNormDist" class="w-full bg-[#0D0E10] border border-[#24282E] rounded-lg px-2.5 py-2 text-xs text-white"><option value="50">50 м</option><option value="100">100 м</option><option value="200">200 м</option></select></div>
             <div><label data-i18n="normEventLabel" class="block text-[11px] text-[#98A0AA] mb-1">Дисциплина</label><div id="sprintNormEvent" class="bg-[#0D0E10] border border-[#24282E] rounded-lg px-2.5 py-2 text-xs text-white">50 м · Кроль</div></div>
           </div>
           <div id="sprintNormResult" class="rounded-xl bg-[#0D0E10] border border-[#24282E] p-4">
@@ -795,7 +797,7 @@
           avgWorkoutLabel: 'Средняя трен.',
           workoutHistoryTitle: 'История тренировок',
           sprintTrendTitle: 'Динамика результата', sprintTrendSub: 'Сравнение времени по выбранной дистанции и стилю',
-          normPoolLabel: 'Бассейн', normSexLabel: 'Пол', normRankLabel: 'Разряд', normEventLabel: 'Дисциплина',
+          normPoolLabel: 'Бассейн', normSexLabel: 'Пол', normRankLabel: 'Разряд', normEventLabel: 'Дисциплина', normStyleLabel: 'Стиль', normDistanceLabel: 'Дистанция',
           normDisclaimer: 'Расчёт показывает только соответствие времени нормативу. Официальное присвоение разряда зависит также от возраста, статуса соревнований и условий хронометража. Для дистанции 25 м отдельный норматив ЕВСК не предусмотрен.',
           allStyles: 'Все стили', trendNeedMore: 'Пока есть только один замер. Добавь ещё результаты для сравнения динамики.', trendNoResults: 'Для этой категории пока нет результатов. Запиши первый контрольный заплыв.',
           trendImproved: (n) => 'С первого замера улучшение на ' + n + ' с. Отличная динамика!', trendSlower: (n) => 'С первого замера время стало хуже на ' + n + ' с. Есть ориентир для работы.', trendSame: 'Время пока без изменений.',
@@ -896,7 +898,7 @@
           avgWorkoutLabel: 'Avg workout',
           workoutHistoryTitle: 'Workout history',
           sprintTrendTitle: 'Result trend', sprintTrendSub: 'Compare times for the selected distance and stroke',
-          normPoolLabel: 'Pool', normSexLabel: 'Sex', normRankLabel: 'Rank', normEventLabel: 'Event',
+          normPoolLabel: 'Pool', normSexLabel: 'Sex', normRankLabel: 'Rank', normEventLabel: 'Event', normStyleLabel: 'Stroke', normDistanceLabel: 'Distance',
           normDisclaimer: 'This calculator checks time against the standard only. Official rank assignment also depends on age, competition status, and timing requirements. No EVSK standard is listed for the 25 m race distance.',
           allStyles: 'All strokes', trendNeedMore: 'Only one result is logged so far. Add more times to see your trend.', trendNoResults: 'No results for this category yet. Log your first time trial.',
           trendImproved: (n) => 'Improved by ' + n + ' s since the first result. Great progress!', trendSlower: (n) => 'The time is ' + n + ' s slower than the first result. Use it as a training reference.', trendSame: 'The time is unchanged so far.',
@@ -1603,8 +1605,8 @@
         const pool = document.getElementById('sprintNormPool').value;
         const sex = document.getElementById('sprintNormSex').value;
         const rank = document.getElementById('sprintNormRank').value;
-        const dist = Number(document.getElementById('sprintTrendDist').value || 50);
-        const style = document.getElementById('sprintTrendStyle').value || 'Кроль';
+        const dist = Number(document.getElementById('sprintNormDist').value || 50);
+        const style = document.getElementById('sprintNormStyle').value || 'Кроль';
         document.getElementById('sprintNormEvent').textContent = dist + ' м · ' + styleLabel(style);
         const target = SPRINT_NORMS[pool] && SPRINT_NORMS[pool][sex] && SPRINT_NORMS[pool][sex][style] && SPRINT_NORMS[pool][sex][style][dist];
         const result = document.getElementById('sprintNormResult');
@@ -1911,7 +1913,12 @@
           sprintFilterStyle = e.target.value;
           renderSprints();
         });
-        ['sprintTrendDist','sprintTrendStyle','sprintNormPool','sprintNormSex','sprintNormRank'].forEach(id => {
+        const normStyleSelect = document.getElementById('sprintNormStyle');
+        if (normStyleSelect) {
+          normStyleSelect.innerHTML = ALL_STYLES.map(st => '<option value="' + st + '">' + styleLabel(st) + '</option>').join('');
+          normStyleSelect.value = 'Кроль';
+        }
+        ['sprintTrendDist','sprintTrendStyle','sprintNormPool','sprintNormSex','sprintNormRank','sprintNormStyle','sprintNormDist'].forEach(id => {
           document.getElementById(id).addEventListener('change', () => { renderSprintTrend(); renderSprintStandard(); });
         });
 
