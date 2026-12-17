@@ -56,6 +56,10 @@
       --text-muted: #98A0AA;
     }
 
+    /* Keep the browser canvas and the first-screen splash on the active theme color. */
+    html[data-theme] { background:var(--theme-bg) !important; color:var(--theme-text) !important; }
+    html[data-theme] #splashScreen { background:var(--theme-bg) !important; color:var(--theme-text) !important; }
+
     /* SWIMTRACK user-selectable visual themes */
     html[data-theme] body, html[data-theme] #appShell { background:var(--theme-bg) !important; color:var(--theme-text) !important; }
     html[data-theme] header { background:var(--theme-bg) !important; border-color:var(--theme-border) !important; }
