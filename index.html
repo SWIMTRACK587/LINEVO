@@ -6,15 +6,15 @@
   <meta name="theme-color" content="#0D0E10" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="SWIMTRACK" />
-  <title>SWIMTRACK — трекер тренировок и результатов по плаванию</title>
-  <meta name="description" content="SWIMTRACK — бесплатный трекер для пловцов: учёт тренировок и километража, анализ темпа, личные рекорды на спринтерских дистанциях и спортивные нормативы." />
-  <meta name="keywords" content="SWIMTRACK, плавание, трекер плавания, дневник пловца, тренировки по плаванию, спринт, личные рекорды, нормативы плавание" />
-  <meta name="author" content="SWIMTRACK" />
+  <meta name="apple-mobile-web-app-title" content="LINEVO" />
+  <title>LINEVO — трекер тренировок и результатов по плаванию</title>
+  <meta name="description" content="LINEVO — бесплатный трекер для пловцов: учёт тренировок и километража, анализ темпа, личные рекорды на спринтерских дистанциях и спортивные нормативы." />
+  <meta name="keywords" content="LINEVO, плавание, трекер плавания, дневник пловца, тренировки по плаванию, спринт, личные рекорды, нормативы плавание" />
+  <meta name="author" content="LINEVO" />
   <link rel="canonical" href="https://swimtrack587.github.io/swimtrack/" />
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="SWIMTRACK" />
-  <meta property="og:title" content="SWIMTRACK — трекер для пловцов" />
+  <meta property="og:site_name" content="LINEVO" />
+  <meta property="og:title" content="LINEVO — трекер для пловцов" />
   <meta property="og:description" content="Записывай тренировки, отслеживай прогресс, личные рекорды и нормативы по плаванию." />
   <meta property="og:url" content="https://swimtrack587.github.io/swimtrack/" />
   <meta name="twitter:card" content="summary" />
@@ -22,7 +22,7 @@
     {
       "@context": "https://schema.org",
       "@type": "WebApplication",
-      "name": "SWIMTRACK",
+      "name": "LINEVO",
       "url": "https://swimtrack587.github.io/swimtrack/",
       "applicationCategory": "SportsApplication",
       "operatingSystem": "Any",
@@ -60,7 +60,7 @@
     html[data-theme] { background:var(--theme-bg) !important; color:var(--theme-text) !important; }
     html[data-theme] #splashScreen { background:var(--theme-bg) !important; color:var(--theme-text) !important; }
 
-    /* SWIMTRACK user-selectable visual themes */
+    /* LINEVO user-selectable visual themes */
     html[data-theme] body, html[data-theme] #appShell { background:var(--theme-bg) !important; color:var(--theme-text) !important; }
     html[data-theme] header { background:var(--theme-bg) !important; border-color:var(--theme-border) !important; }
     html[data-theme] .card { background:var(--theme-surface) !important; border-color:var(--theme-border) !important; color:var(--theme-text) !important; }
@@ -298,14 +298,14 @@
 <body style="background-color: #0D0E10; color: #FFFFFF;" class="antialiased pb-16">
 
   <!-- ==================== TAP-TO-ENTER SPLASH SCREEN ==================== -->
-  <div id="splashScreen" role="button" tabindex="0" aria-label="Enter SWIMTRACK" style="background-color: #0D0E10; color: #FFFFFF;"
+  <div id="splashScreen" role="button" tabindex="0" aria-label="Enter LINEVO" style="background-color: #0D0E10; color: #FFFFFF;"
     class="min-h-screen flex flex-col justify-between px-4 py-7 cursor-pointer select-none">
     <!-- Top bar -->
     <div class="max-w-md w-full mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5">
-        <img class="brand-icon-img w-10 h-10 rounded-xl border border-[#24282E] object-cover bg-[#0D0E10]" alt="SWIMTRACK" />
+        <img class="brand-icon-img w-10 h-10 rounded-xl border border-[#24282E] object-cover bg-[#0D0E10]" alt="LINEVO" />
         <span class="font-logo text-2xl font-bold tracking-wider uppercase leading-none">
-          <span class="text-white">SWIM</span><span class="text-[#67D4E3]">TRACK</span>
+          <span class="text-[#67D4E3]">LINE</span><span class="text-white">VO</span>
         </span>
       </div>
 
@@ -319,7 +319,7 @@
     <!-- Center Brand Title & Tap Prompt -->
     <div class="max-w-md w-full mx-auto my-auto py-10 flex flex-col items-center text-center">
       <h1 class="font-logo text-5xl sm:text-6xl font-bold tracking-wider uppercase leading-none mb-4">
-        <span class="text-white">SWIM</span><span class="text-[#67D4E3]">TRACK</span>
+        <span class="text-[#67D4E3]">LINE</span><span class="text-white">VO</span>
       </h1>
 
       <p data-i18n="splashSub" class="text-xs sm:text-sm text-[#98A0AA] max-w-xs mb-8">
@@ -344,11 +344,11 @@
     <!-- HEADER -->
     <header class="bg-[#0D0E10] border-b border-[#24282E]">
       <div class="max-w-4xl mx-auto px-3.5 sm:px-6 pt-2.5 pb-7 flex flex-wrap items-center justify-between gap-2 relative">
-        <!-- ST Monogram Icon + Two-tone SWIMTRACK title -->
-        <button type="button" id="brandMenuBtn" title="Открыть оформление и меню SWIMTRACK" aria-label="Оформление и меню SWIMTRACK" class="flex items-center gap-2 text-left cursor-pointer shrink-0">
-          <img class="brand-icon-img w-8 h-8 sm:w-10 sm:h-10 rounded-xl border border-[#24282E] object-cover bg-[#0D0E10]" alt="SWIMTRACK" />
+        <!-- LINEVO brand icon + two-tone title -->
+        <button type="button" id="brandMenuBtn" title="Открыть оформление и меню LINEVO" aria-label="Оформление и меню LINEVO" class="flex items-center gap-2 text-left cursor-pointer shrink-0">
+          <img class="brand-icon-img w-8 h-8 sm:w-10 sm:h-10 rounded-xl border border-[#24282E] object-cover bg-[#0D0E10]" alt="LINEVO" />
           <span class="font-logo text-xl sm:text-2xl font-bold tracking-wider uppercase leading-none">
-            <span class="text-white">SWIM</span><span class="text-[#67D4E3]">TRACK</span>
+            <span class="text-[#67D4E3]">LINE</span><span class="text-white">VO</span>
           </span>
         </button>
         <span id="themeMenuHint" aria-hidden="true">↑ Оформление</span>
@@ -380,10 +380,10 @@
       <!-- PWA Install Banner -->
       <div id="installBanner" class="hidden card px-4 py-3 flex items-center justify-between gap-3 border-[#67D4E3]/40">
         <div class="flex items-center gap-3">
-          <img class="brand-icon-img w-11 h-11 rounded-xl border border-[#24282E] object-cover bg-[#0D0E10] shrink-0" alt="SWIMTRACK" />
+          <img class="brand-icon-img w-11 h-11 rounded-xl border border-[#24282E] object-cover bg-[#0D0E10] shrink-0" alt="LINEVO" />
           <div>
-            <p data-i18n="installAppTitle" class="text-xs sm:text-sm font-bold text-white">Установить SWIMTRACK на экран</p>
-            <p data-i18n="installAppSub" class="text-[11px] text-[#98A0AA]">Быстрый запуск с иконкой ST на телефоне или ПК</p>
+            <p data-i18n="installAppTitle" class="text-xs sm:text-sm font-bold text-white">Установить LINEVO на экран</p>
+            <p data-i18n="installAppSub" class="text-[11px] text-[#98A0AA]">Быстрый запуск с иконкой LINEVO на телефоне или ПК</p>
           </div>
         </div>
         <button type="button" id="installAppBtn" data-i18n="installAppBtn" class="btn-aqua text-xs px-3.5 py-2 shrink-0 cursor-pointer">
@@ -608,21 +608,21 @@
   <div id="appMenuModal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="appMenuTitle">
     <div class="card w-full max-w-md p-5 sm:p-6 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
-        <div><p class="text-[10px] uppercase tracking-[.2em] text-[#98A0AA]">SWIMTRACK</p><h2 id="appMenuTitle" class="text-xl font-extrabold text-white mt-1">Меню приложения</h2></div>
+        <div><p class="text-[10px] uppercase tracking-[.2em] text-[#98A0AA]">LINEVO</p><h2 id="appMenuTitle" class="text-xl font-extrabold text-white mt-1">Меню приложения</h2></div>
         <button type="button" id="closeAppMenuBtn" class="w-9 h-9 rounded-xl border border-[#24282E] text-[#98A0AA]" aria-label="Закрыть">✕</button>
       </div>
       <button type="button" id="openAccountFromMenuBtn" class="menu-action mb-5 flex items-center justify-between gap-3"><span><span class="block text-sm font-bold">Аккаунт</span><span class="block text-xs opacity-70 mt-1">Вход, регистрация и облачная синхронизация</span><span id="menuAuthStatus" class="is-signed-out">○ Вы не вошли в аккаунт</span></span><span aria-hidden="true">↗</span></button>
       <div class="flex items-center justify-between mb-3"><h3 class="font-bold text-sm">Оформление</h3><span class="text-[10px] uppercase tracking-wider opacity-60">5 тем</span></div>
       <div class="grid grid-cols-2 gap-2.5">
-        <button type="button" class="theme-choice" data-theme-choice="base" aria-pressed="true"><div class="theme-swatch"><span style="background:#0D0E10"></span><span style="background:#15171A"></span><span style="background:#67D4E3"></span></div><span class="theme-heading"><span class="theme-icon" aria-hidden="true">◉</span><span class="text-sm font-bold">Базовая</span></span><span class="block text-[11px] opacity-65 mt-1">Фирменная SWIMTRACK</span></button>
+        <button type="button" class="theme-choice" data-theme-choice="base" aria-pressed="true"><div class="theme-swatch"><span style="background:#0D0E10"></span><span style="background:#15171A"></span><span style="background:#67D4E3"></span></div><span class="theme-heading"><span class="theme-icon" aria-hidden="true">◉</span><span class="text-sm font-bold">Базовая</span></span><span class="block text-[11px] opacity-65 mt-1">Фирменная LINEVO</span></button>
         <button type="button" class="theme-choice" data-theme-choice="carbon" aria-pressed="false"><div class="theme-swatch"><span style="background:#030405"></span><span style="background:#0b0d0f"></span><span style="background:#aeb5bc"></span></div><span class="theme-heading"><span class="theme-icon" aria-hidden="true">▧</span><span class="text-sm font-bold">Карбон</span></span><span class="block text-[11px] opacity-65 mt-1">Тёмная и брутальная</span></button>
         <button type="button" class="theme-choice" data-theme-choice="sakura" aria-pressed="false"><div class="theme-swatch"><span style="background:#fff8fb"></span><span style="background:#fff0f5"></span><span style="background:#d77fa6"></span></div><span class="theme-heading"><span class="theme-icon" aria-hidden="true">❀</span><span class="text-sm font-bold">Сакура</span></span><span class="block text-[11px] opacity-65 mt-1">Нежная и цветочная</span></button>
         <button type="button" class="theme-choice" data-theme-choice="forest" aria-pressed="false"><div class="theme-swatch"><span style="background:#f5f8f3"></span><span style="background:#edf3ea"></span><span style="background:#6e9273"></span></div><span class="theme-heading"><span class="theme-icon" aria-hidden="true">❧</span><span class="text-sm font-bold">Лес</span></span><span class="block text-[11px] opacity-65 mt-1">Спокойная зелень</span></button>
         <button type="button" class="theme-choice col-span-2" data-theme-choice="newyear" aria-pressed="false"><div class="theme-swatch"><span style="background:#06130d"></span><span style="background:#102219"></span><span style="background:#e5c46e"></span><span style="background:#b94b4b"></span></div><span class="theme-heading"><span class="theme-icon" aria-hidden="true">✦</span><span class="text-sm font-bold">Новый год</span></span><span class="block text-[11px] opacity-65 mt-1">Гирлянды, хвойные оттенки и праздничные огоньки</span></button>
       </div>
       <div class="mt-5 pt-4 border-t border-[#24282E] text-center">
-        <p class="text-sm font-bold">Поделись SWIMTRACK</p><p class="text-xs opacity-65 mt-1">Отсканируй QR-код, чтобы открыть приложение</p>
-        <div class="inline-block rounded-2xl bg-white p-2.5 mt-3"><img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&amp;format=png&amp;margin=8&amp;data=https%3A%2F%2Fswimtrack587.github.io%2Fswimtrack%2F" alt="QR-код SWIMTRACK" width="160" height="160" loading="lazy" class="block w-36 h-36 object-contain" /></div>
+        <p class="text-sm font-bold">Поделись LINEVO</p><p class="text-xs opacity-65 mt-1">Отсканируй QR-код, чтобы открыть приложение</p>
+        <div class="inline-block rounded-2xl bg-white p-2.5 mt-3"><img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&amp;format=png&amp;margin=8&amp;data=https%3A%2F%2Fswimtrack587.github.io%2Fswimtrack%2F" alt="QR-код LINEVO" width="160" height="160" loading="lazy" class="block w-36 h-36 object-contain" /></div>
         <a href="https://swimtrack587.github.io/swimtrack/" class="block text-xs text-[#67D4E3] underline underline-offset-2 mt-2">swimtrack587.github.io/swimtrack</a>
       </div>
       <button type="button" id="accountBtn" class="hidden" aria-hidden="true">Аккаунт</button>
@@ -783,7 +783,7 @@
 
   <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
     <div class="card w-full max-w-sm p-5 sm:p-6">
-      <div class="flex items-center justify-between mb-2"><h3 class="text-lg font-bold text-white">Аккаунт SWIMTRACK</h3><button type="button" id="closeAuthModalBtn" class="text-[#98A0AA] text-xl px-2">×</button></div>
+      <div class="flex items-center justify-between mb-2"><h3 class="text-lg font-bold text-white">Аккаунт LINEVO</h3><button type="button" id="closeAuthModalBtn" class="text-[#98A0AA] text-xl px-2">×</button></div>
       <p class="text-xs text-[#98A0AA] mb-4">Войди, чтобы хранить тренировки в облаке и открывать их с любого устройства.</p>
       <div id="authSignedOut">
         <label class="block text-xs text-[#98A0AA] mb-1" for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" class="w-full bg-[#0D0E10] border border-[#24282E] rounded-xl px-3.5 py-3 text-sm text-white mb-3 focus:border-[#67D4E3] focus:outline-none" />
@@ -825,84 +825,15 @@
 
         ctx.save();
         ctx.textBaseline = 'alphabetic';
-        ctx.font = '700 228px "Oswald", "Arial Narrow", Impact, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.font = '700 126px "Oswald", "Arial Narrow", Impact, sans-serif';
+        ctx.fillStyle = '#67D4E3';
+        ctx.fillText('LINE', size / 2, 220);
 
-        const letterGap = 12;
-        const sWidth = ctx.measureText('S').width;
-        const tWidth = ctx.measureText('T').width;
-        const totalW = sWidth + letterGap + tWidth;
-        const startX = (size - totalW) / 2;
-        const baseY = 296;
-
+        ctx.font = '700 158px "Oswald", "Arial Narrow", Impact, sans-serif';
         ctx.fillStyle = '#FFFFFF';
-        ctx.fillText('S', startX, baseY);
+        ctx.fillText('EVO', size / 2, 382);
 
-        const brandAccent = getComputedStyle(document.documentElement).getPropertyValue('--theme-accent').trim() || '#67D4E3';
-        ctx.fillStyle = brandAccent;
-        ctx.fillText('T', startX + sWidth + letterGap, baseY);
-
-        const waveLeft = startX + 8;
-        const waveRight = startX + totalW - 8;
-        const waveSpan = waveRight - waveLeft;
-        const segW = waveSpan / 4;
-
-        const y1 = baseY + 34;
-        const amp1 = 11;
-        ctx.strokeStyle = brandAccent;
-        ctx.lineWidth = 10;
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.beginPath();
-        ctx.moveTo(waveLeft, y1);
-        ctx.bezierCurveTo(
-          waveLeft + segW * 0.5, y1 - amp1,
-          waveLeft + segW * 0.5, y1 + amp1,
-          waveLeft + segW, y1
-        );
-        ctx.bezierCurveTo(
-          waveLeft + segW * 1.5, y1 - amp1,
-          waveLeft + segW * 1.5, y1 + amp1,
-          waveLeft + segW * 2, y1
-        );
-        ctx.bezierCurveTo(
-          waveLeft + segW * 2.5, y1 - amp1,
-          waveLeft + segW * 2.5, y1 + amp1,
-          waveLeft + segW * 3, y1
-        );
-        ctx.bezierCurveTo(
-          waveLeft + segW * 3.5, y1 - amp1,
-          waveLeft + segW * 3.5, y1 + amp1,
-          waveRight, y1
-        );
-        ctx.stroke();
-
-        const y2 = y1 + 26;
-        const amp2 = 9;
-        ctx.globalAlpha = 0.72;
-        ctx.lineWidth = 8;
-        ctx.beginPath();
-        ctx.moveTo(waveLeft + 10, y2);
-        ctx.bezierCurveTo(
-          waveLeft + 10 + segW * 0.5, y2 - amp2,
-          waveLeft + 10 + segW * 0.5, y2 + amp2,
-          waveLeft + 10 + segW, y2
-        );
-        ctx.bezierCurveTo(
-          waveLeft + 10 + segW * 1.5, y2 - amp2,
-          waveLeft + 10 + segW * 1.5, y2 + amp2,
-          waveLeft + 10 + segW * 2, y2
-        );
-        ctx.bezierCurveTo(
-          waveLeft + 10 + segW * 2.5, y2 - amp2,
-          waveLeft + 10 + segW * 2.5, y2 + amp2,
-          waveLeft + 10 + segW * 3, y2
-        );
-        ctx.bezierCurveTo(
-          waveLeft + 10 + segW * 3.5, y2 - amp2,
-          waveLeft + 10 + segW * 3.5, y2 + amp2,
-          waveRight - 10, y2
-        );
-        ctx.stroke();
         ctx.restore();
 
         return canvas.toDataURL('image/png');
@@ -922,8 +853,8 @@
         if (appleIcon) appleIcon.href = pngDataUrl;
 
         const manifest = {
-          name: 'SWIMTRACK — Swimming Performance Tracker',
-          short_name: 'SWIMTRACK',
+          name: 'LINEVO — Swimming Performance Tracker',
+          short_name: 'LINEVO',
           description: 'Track swimming meters by session and month, strokes, tempo/SPM, and 25m–200m sprint times',
           start_url: '.',
           display: 'standalone',
@@ -958,8 +889,8 @@
         ru: {
           splashSub: 'Учёт объёма тренировок, стилей, темпа и спринтов',
           splashTapHint: 'Нажмите в любом месте, чтобы продолжить',
-          installAppTitle: 'Установить SWIMTRACK на экран',
-          installAppSub: 'Быстрый запуск с иконкой ST на телефоне или ПК',
+          installAppTitle: 'Установить LINEVO на экран',
+          installAppSub: 'Быстрый запуск с иконкой LINEVO на телефоне или ПК',
           installAppBtn: 'Установить',
           tabTrainings: 'Тренировки',
           tabSprints: 'Спринты',
@@ -1059,8 +990,8 @@
         en: {
           splashSub: 'Track workout volume, strokes, tempo, and sprints',
           splashTapHint: 'Tap anywhere to continue',
-          installAppTitle: 'Install SWIMTRACK on Home Screen',
-          installAppSub: 'Launch with the ST monogram icon on phone or desktop',
+          installAppTitle: 'Install LINEVO on Home Screen',
+          installAppSub: 'Launch with the LINEVO icon on phone or desktop',
           installAppBtn: 'Install',
           tabTrainings: 'Workouts',
           tabSprints: 'Sprints',
@@ -1275,7 +1206,7 @@
             if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
             cloudSaveTimer = setTimeout(function () { saveCloudSnapshot(snapshot); }, 450);
           } else localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
-        } catch (e) { console.warn('SWIMTRACK local save failed:', e); }
+        } catch (e) { console.warn('LINEVO local save failed:', e); }
       }
       function setAuthMessage(message, isError) {
         const el = document.getElementById('authMessage'); if (!el) return;
@@ -1315,7 +1246,7 @@
         const result = await supabaseClient.from(CLOUD_TABLE).upsert({ user_id: uid, payload: snapshot, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
         const status = document.getElementById('cloudSyncStatus');
         if (result.error) {
-          console.error('SWIMTRACK cloud save failed:', result.error);
+          console.error('LINEVO cloud save failed:', result.error);
           if (status) status.textContent = 'Нет связи с облаком — локальная копия сохранена';
         } else if (status && currentUser && currentUser.id === uid) status.textContent = 'Синхронизировано с облаком';
       }
@@ -1336,7 +1267,7 @@
         const uid = currentUser.id, cacheKey = USER_CACHE_PREFIX + uid;
         const result = await supabaseClient.from(CLOUD_TABLE).select('payload').eq('user_id', uid).maybeSingle();
         if (result.error) {
-          console.error('SWIMTRACK cloud load failed:', result.error);
+          console.error('LINEVO cloud load failed:', result.error);
           let cache = null; try { cache = JSON.parse(localStorage.getItem(cacheKey) || 'null'); } catch (e) {}
           if (cache) applySnapshot(cache);
           setAuthMessage('Не удалось загрузить облако. Локальная копия сохранена.', true); return;
