@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://swimtrack587.github.io/swimtrack/sitemap.xml
+Sitemap: https://swimtrack587.github.io/LINEVO/sitemap.xml
