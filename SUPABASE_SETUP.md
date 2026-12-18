@@ -1,4 +1,4 @@
-# SWIMTRACK cloud sync setup
+# LINEVO cloud sync setup
 
 ## 1. Create the database table
 Open the Supabase project SQL Editor and run the SQL in `supabase/schema.sql`.
@@ -13,7 +13,7 @@ In Authentication → Providers → Google, enable Google and enter the OAuth Cl
 
 In Authentication → URL Configuration:
 - Add the deployed site URL to Site URL / Redirect URLs.
-- Add the exact GitHub Pages callback URL, for example `https://swimtrack587.github.io/swimtrack/`.
+- Add the exact GitHub Pages callback URL, for example `https://swimtrack587.github.io/LINEVO/`.
 
 In Google Cloud Console, add the Supabase callback URL shown by the Supabase Google provider setup as an authorized redirect URI.
 
