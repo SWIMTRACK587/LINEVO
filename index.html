@@ -319,7 +319,7 @@
     <!-- Center Brand Title & Tap Prompt -->
     <div class="max-w-md w-full mx-auto my-auto py-10 flex flex-col items-center text-center">
       <h1 class="font-logo text-5xl sm:text-6xl font-bold tracking-wider uppercase leading-none mb-4">
-        <span class="text-white">SWIM</span><span class="text-[#67D4E3]">TRACK</span>
+        <span class="text-[#67D4E3]">LINE</span><span class="text-white">VO</span>
       </h1>
 
       <p data-i18n="splashSub" class="text-xs sm:text-sm text-[#98A0AA] max-w-xs mb-8">
@@ -834,68 +834,6 @@
         ctx.fillStyle = '#FFFFFF';
         ctx.fillText('EVO', size / 2, 382);
 
-        const waveLeft = startX + 8;
-        const waveRight = startX + totalW - 8;
-        const waveSpan = waveRight - waveLeft;
-        const segW = waveSpan / 4;
-
-        const y1 = baseY + 34;
-        const amp1 = 11;
-        ctx.strokeStyle = brandAccent;
-        ctx.lineWidth = 10;
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.beginPath();
-        ctx.moveTo(waveLeft, y1);
-        ctx.bezierCurveTo(
-          waveLeft + segW * 0.5, y1 - amp1,
-          waveLeft + segW * 0.5, y1 + amp1,
-          waveLeft + segW, y1
-        );
-        ctx.bezierCurveTo(
-          waveLeft + segW * 1.5, y1 - amp1,
-          waveLeft + segW * 1.5, y1 + amp1,
-          waveLeft + segW * 2, y1
-        );
-        ctx.bezierCurveTo(
-          waveLeft + segW * 2.5, y1 - amp1,
-          waveLeft + segW * 2.5, y1 + amp1,
-          waveLeft + segW * 3, y1
-        );
-        ctx.bezierCurveTo(
-          waveLeft + segW * 3.5, y1 - amp1,
-          waveLeft + segW * 3.5, y1 + amp1,
-          waveRight, y1
-        );
-        ctx.stroke();
-
-        const y2 = y1 + 26;
-        const amp2 = 9;
-        ctx.globalAlpha = 0.72;
-        ctx.lineWidth = 8;
-        ctx.beginPath();
-        ctx.moveTo(waveLeft + 10, y2);
-        ctx.bezierCurveTo(
-          waveLeft + 10 + segW * 0.5, y2 - amp2,
-          waveLeft + 10 + segW * 0.5, y2 + amp2,
-          waveLeft + 10 + segW, y2
-        );
-        ctx.bezierCurveTo(
-          waveLeft + 10 + segW * 1.5, y2 - amp2,
-          waveLeft + 10 + segW * 1.5, y2 + amp2,
-          waveLeft + 10 + segW * 2, y2
-        );
-        ctx.bezierCurveTo(
-          waveLeft + 10 + segW * 2.5, y2 - amp2,
-          waveLeft + 10 + segW * 2.5, y2 + amp2,
-          waveLeft + 10 + segW * 3, y2
-        );
-        ctx.bezierCurveTo(
-          waveLeft + 10 + segW * 3.5, y2 - amp2,
-          waveLeft + 10 + segW * 3.5, y2 + amp2,
-          waveRight - 10, y2
-        );
-        ctx.stroke();
         ctx.restore();
 
         return canvas.toDataURL('image/png');
